@@ -1,4 +1,4 @@
-w    *-----------------------------------------------------------
+*-----------------------------------------------------------
 *MAIN
 *Aquí se verificarán os estados de todo el juego y decidirá
 *a que subrutinas llamar.
@@ -18,8 +18,8 @@ w    *-----------------------------------------------------------
 * 1. INCLUIR LOS MÓDULOS DE CONSTANTES
 *-----------------------------------------------------------
 
-    INCLUDE "CONSTANTES\CONST.X68"
-    INCLUDE "CONSTANTES\SYSCONST.X68"
+    INCLUDE "CONSTANTES/CONST.X68"
+    INCLUDE "CONSTANTES/SYSCONST.X68"
 
 *-----------------------------------------------------------
 * 2. INICIALIZAR
@@ -187,27 +187,27 @@ ESTADO_JUEGO:    DS.B    1
 * INCLUIR MÓDULOS CODIGO
 *-----------------------------------------------------------
 
-    INCLUDE "MODULOS\SYSTEM.X68"
+    INCLUDE "MODULOS/SYSTEM.X68"
     
-    INCLUDE "MODULOS\MENU.X68"
+    INCLUDE "MODULOS/MENU.X68"
 
-    INCLUDE "MODULOS\CACTUS.X68"
+    INCLUDE "MODULOS/CACTUS.X68"
     
-    INCLUDE "MODULOS\MARCO.X68"
+    INCLUDE "MODULOS/MARCO.X68"
 
-    INCLUDE "MODULOS\LEADERBOARD.X68"
+    INCLUDE "MODULOS/LEADERBOARD.X68"
 
-    INCLUDE "MODULOS\STAMINA.X68"
+    INCLUDE "MODULOS/STAMINA.X68"
 
-    INCLUDE "MODULOS\CONTADOR.X68"
+    INCLUDE "MODULOS/CONTADOR.X68"
 
-    INCLUDE "MODULOS\SONIDOS.X68"
+    INCLUDE "MODULOS/SONIDOS.X68"
     
-    INCLUDE "MODULOS\COWBOY.X68"
+    INCLUDE "MODULOS/COWBOY.X68"
     
-    INCLUDE "MODULOS\FUENTES.X68"
+    INCLUDE "MODULOS/FUENTES.X68"
     
-    INCLUDE "MODULOS\DERROTA.X68"
+    INCLUDE "MODULOS/DERROTA.X68"
 
     
     SIMHALT             ; halt simulator
