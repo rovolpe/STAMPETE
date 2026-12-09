@@ -1,4 +1,4 @@
-w    *-----------------------------------------------------------
+*-----------------------------------------------------------
 *MAIN
 *Aquí se verificarán os estados de todo el juego y decidirá
 *a que subrutinas llamar.
