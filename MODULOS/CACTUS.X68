@@ -91,7 +91,7 @@ CAC_MARGEN          EQU 2           ;margen entre cactus
 CAC_FLOR_LADO       EQU 30
 CAC_FLOR_DX         EQU (CACTUS_ANCHO-CAC_FLOR_LADO)/2
 CAC_FLOR_DY         EQU (CACTUS_ALTO-CAC_FLOR_LADO)/2
-CAC_COLOR_DISP      EQU $0060E060   ;verde claro ($00BBGGRR)
+CAC_COLOR_DISP      EQU $0060E060   
 
 ;Tamanos de tablas
 MAX_FILAS           EQU 8           ;filas simultaneas en pantalla
@@ -777,6 +777,7 @@ CAC_TEMP:           DS.W    1       ;cuenta atras hasta la siguiente fila
 CAC_FILAS_REST:     DS.W    1       ;filas que le quedan al patron actual
 CAC_PAT_ULTIMO:     DS.W    1       ;ultimo patron elegido
                     DS.W    0
+
 
 
 

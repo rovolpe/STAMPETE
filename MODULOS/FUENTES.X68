@@ -339,7 +339,7 @@ FONT_LETRAS:
     
     
 DIBUJAR_LETRA:
-*Funciona igual que con los numeros, que, de hecho, podriamos
+*Funciona igual que con los numeros, que podriamos
 *ponerlo aqui para mas modularidad
 
     MOVEM.L D0-D7/A0, -(A7)
@@ -466,6 +466,7 @@ TEXTO_CURSOR_X:     DS.W 1
 TEXTO_CURSOR_Y:     DS.W 1
 MENSAJE_INTRO:  DC.B 'INTRODUCE TU NOMBRE',0
     DS.W 0
+
 
 
 

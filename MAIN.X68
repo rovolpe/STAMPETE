@@ -18,8 +18,8 @@ w    *-----------------------------------------------------------
 * 1. INCLUIR LOS MÓDULOS DE CONSTANTES
 *-----------------------------------------------------------
 
-    INCLUDE "CONST.X68"
-    INCLUDE "SYSCONST.X68"
+    INCLUDE "CONSTANTES\CONST.X68"
+    INCLUDE "CONSTANTES\SYSCONST.X68"
 
 *-----------------------------------------------------------
 * 2. INICIALIZAR
@@ -60,6 +60,9 @@ MAIN_LOOP:
     CMP.B #ESTADO_VAL_LEADERBOARD, D0 ;Si es leaderboard lo mismo
     BEQ LOGICA_LEADERBOARD ; 
     
+    CMP.B   #ESTADO_VAL_DERROTA, D0 ;Mira si estás en el estado de derrota
+    BEQ     LOGICA_DERROTA
+    
     ;Que vaya a la fase de dibujo sí o sçi
     BRA     FASE_DIBUJO
         
@@ -92,6 +95,14 @@ LOGICA_JUEGO:
     BSR COWBOY_UPDATE
     BSR CACTUS_UPDATE
     
+    
+    TST.W   STAMINA_ACTUAL
+    BNE     .SIGUE_JUEGO
+    BSR     ENTRAR_DERROTA
+    BRA     FASE_DIBUJO
+
+.SIGUE_JUEGO:
+    BRA     FASE_DIBUJO
     ;Vamos a la fase de dibujo
     BRA FASE_DIBUJO
     
@@ -101,7 +112,10 @@ LOGICA_LEADERBOARD:
     BSR     TST_CLICK_SALIR
     BRA FASE_DIBUJO
     
-    
+
+LOGICA_DERROTA:
+    BSR     GESTIONAR_DERROTA
+    BRA     FASE_DIBUJO
 ;DIBUJAR EL JUEGO
 FASE_DIBUJO:
     ;MIRAS QEUE DIBUJAR
@@ -112,6 +126,8 @@ FASE_DIBUJO:
     BEQ     DIBUJAR_JUEGO
     CMP.B   #ESTADO_VAL_LEADERBOARD, D0
     BEQ     DIBUJAR_LB
+    CMP.B   #ESTADO_VAL_DERROTA, D0
+    BEQ     DIBUJAR_DER
     BRA     FASE_SYNC
 
 DIBUJAR_MENU:
@@ -149,14 +165,18 @@ DIBUJAR_JUEGO:
 DIBUJAR_LB:
     BSR     DIBUJAR_LEADERBOARD
     BRA     FASE_SYNC
+    
+DIBUJAR_DER:
+    BSR DIBUJAR_DERROTA
+    BSR FASE_SYNC
 *-----------------------------------------------------------
-* 5. ESPERAR A SINCRONIZACIÓN
+* ESPERAR A SINCRONIZACIÓN
 *-----------------------------------------------------------
 FASE_SYNC:
         BSR     ESPERAR_FPS   
         BRA     MAIN_LOOP 
 *-----------------------------------------------------------    
-* 6. VARIABLES DE ESTADO
+* VARIABLES DE ESTADO
 *-----------------------------------------------------------
                  DS.W    0
 ESTADO_JUEGO:    DS.B    1
@@ -164,34 +184,41 @@ ESTADO_JUEGO:    DS.B    1
 
 
 *-----------------------------------------------------------
-* 7. INCLUIR MÓDULOS CODIGO
+* INCLUIR MÓDULOS CODIGO
 *-----------------------------------------------------------
 
-    INCLUDE "SYSTEM.X68"
+    INCLUDE "MODULOS\SYSTEM.X68"
     
-    INCLUDE "MENU.X68"
+    INCLUDE "MODULOS\MENU.X68"
 
-    INCLUDE "CACTUS.X68"
+    INCLUDE "MODULOS\CACTUS.X68"
     
-    INCLUDE "MARCO.X68"
+    INCLUDE "MODULOS\MARCO.X68"
 
-    INCLUDE "LEADERBOARD.X68"
+    INCLUDE "MODULOS\LEADERBOARD.X68"
 
-    INCLUDE "STAMINA.X68"
+    INCLUDE "MODULOS\STAMINA.X68"
 
-    INCLUDE "CONTADOR.X68"
+    INCLUDE "MODULOS\CONTADOR.X68"
 
-    INCLUDE "SONIDOS.X68"
+    INCLUDE "MODULOS\SONIDOS.X68"
     
-    INCLUDE "COWBOY.X68"
+    INCLUDE "MODULOS\COWBOY.X68"
     
-    INCLUDE "FUENTES.X68"
+    INCLUDE "MODULOS\FUENTES.X68"
+    
+    INCLUDE "MODULOS\DERROTA.X68"
+
     
     SIMHALT             ; halt simulator
 
 
 
     END    START        ; last line of source
+
+
+
+
 
 
 

@@ -26,6 +26,15 @@ N.N.N.N.N.N.N.N.
 .N.N.N.N.N.N.N.N
 N.N.N.N.N.N.N.N.
 
+...N...N...N...N
+
+NNNNNN..NNNNNNNN
+N..NNNNNNNNNNNNN
+NNNNNNNN..NNNNNN
+NNN.NNN.NNN.NNN.
+
+
+
 
 
 

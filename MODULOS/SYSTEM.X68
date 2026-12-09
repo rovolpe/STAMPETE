@@ -13,7 +13,6 @@
 *LEER_TECLADO_JUEGO
 *LEER_TECLADO_MENU
 *LEER_RATON
-*DIBUJAR_TEXTO_GFX                      POR HACER
 *DIBUJAR_RECTANGULO_RELLENO
 *DIBUJAR_ELIPSE 
 *DIBUJAR_SPRITE                         POR HACER
@@ -27,6 +26,7 @@
 *GENERAR_ALEATORIO                            (*)
 *BORRAR_PANTALLA
 *ESPERAR_1S
+*CERRAR_JUEGO
 *-----------------------------------------------------------
 
 *-----------------------------------------------------------
@@ -205,16 +205,7 @@ LEER_RATON:
     MOVEM.L (A7)+, D0-D1 ;Restauramos los registros
     RTS
     
-    
-*-----------------------------------------------------------
-DIBUJAR_TEXTO_GFX:
-*Descripción: 
 
-*ENTRADA: 
-*SALIDA: 
-*REGISTROS MODIFICADOS: 
-*-----------------------------------------------------------
-    RTS
 *-----------------------------------------------------------
 DIBUJAR_RECTANGULO_RELLENO:
 *Descripción: Dibuja un rectángulo relleno
@@ -305,29 +296,22 @@ DIBUJAR_ELIPSE:
     MOVEM.L (A7)+, D0-D5 ;Los restauramos
     RTS
 
-*-----------------------------------------------------------
-DIBUJAR_SPRITE
-*Descripción: Dibuja un SPRITE desde memoria recorriendo
-*una matriz de colores píxel a píxel
 
-*ENTRADA: A0.L Apunta al array de datos del sprite
-*          D1.W = Coordenada x de la pantalla
-*          D2.W = coordenada y de la pantalla
-*          D3.W = Ancho del sprite en píxeles
-*          D4.W = Alto del sprite en píxeles
-*SALIDA: Nada
-*REGISTROS MODIFICADOS: Nada
-*-----------------------------------------------------------
 
-        MOVEM.L D0-D2/A0, -(A7) ;Guardamos reg en la pila
-        
-        MOVE.W D2, D6
-        
+CARGAR_SPRITE:
 
-        MOVEM.L (A7)+, D0-D2/A0
-        RTS
-        
-        
+   ; MOVEM.L (A7)+, D1-D2/A0-A1
+    RTS
+
+DIBUJAR_SPRITE:
+* ENTRADA: A0.L = sprite 
+*          D1.W = X inicio, D2.W = Y inicial
+*          D3.W = ancho, D4.W = alto
+* SALIDA: nada
+  ;  MOVEM.L D0-D7/A0, -(A7)
+
+  ;  MOVEM.L (A7)+, D0-D7/A0
+    RTS
 *-----------------------------------------------------------
 CARGAR_SONIDO:
 *Descripción: Carga archivo .wav en la memoria de sonido del
@@ -560,6 +544,24 @@ ESPERAR_1S:
     MOVEM.L (A7)+, D0-D1
     RTS
     
+    
+*-----------------------------------------------------------
+CERRAR_JUEGO:
+*Descripción: Cierra el programa
+
+*ENTRADA: nada
+*SALIDA: nada
+*REGISTROS MODIFICADOS:  nada
+*-----------------------------------------------------------
+
+    MOVE.L D0, -(A7)
+    
+    MOVE.B #T_CERRAR_JUEGO, D0
+    TRAP #15
+    MOVE.L (A7)+, D0
+    RTS
+    
+    
 *VARIABLES
 FLAG_FRAMES: DS.B    1
 TECLA_ASCII: DS.B    1
@@ -570,6 +572,10 @@ MOUSE_Y:     DS.W    1
 SEED_ALEATORIA: DS.W 1
 MOUSE_CLICK: DS.B    1
              DS.W    0
+
+
+
+
 
 
 
