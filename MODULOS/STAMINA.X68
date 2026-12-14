@@ -1,4 +1,12 @@
 *-----------------------------------------------------------
+*Estructura de computadores II - STAMPETE - Práctica final
+*Ingeniería informática UIB 2026-2027
+*Matias Volpe, Arnau K. Deprez Santamaria y Jaume Cladera 
+*Domínguez
+*Profesor: Antoni Burguera Burguera
+*-----------------------------------------------------------
+
+*-----------------------------------------------------------
 *STAMINA
 *Barra de stamina que funciona como barra de vida.
 *Mostrará en pantalla en el juego la barra que irá bajando
@@ -12,8 +20,8 @@
 *------------------------------------------------------------
 INIT_STAMINA:
 *Descripción: Inicializa el valor de la stamina al maximo
-*Entrada: Nada
-*Salida: (STAMINA_ACTUAL) = maximo
+*I: Nada
+*O: (STAMINA_ACTUAL) = maximo
 *Registros modificados: nada
 *------------------------------------------------------------
 
@@ -22,56 +30,64 @@ INIT_STAMINA:
     MOVEM.L (A7)+, D0
     
     RTS
+    
+    
 *------------------------------------------------------------
 DIBUJAR_STAMINA:
-*Descripción: Dibuja la barra de stamina con un marco
-*Entrada: (STAMINA_ACTUAL)
-*Salida:  nada
+*Descripción: Dibuja la barra de stamina. Una barra blanca
+* que se encoge con el tiempo
+*I: (STAMINA_ACTUAL)
+*O:  nada
 *Registros modificados: nada
 *------------------------------------------------------------
 
     MOVEM.L D0-D6, -(A7)
-        *Dibujamos la altura del relleno
-    MOVE.W STAMINA_ACTUAL, D0
-    MULU.W #STAMINA_ALTO_MAX, D0
-    DIVU.W #STAMINA_MAX, D0 *altura del verde en d0
     
+    CLR.L D0
+    MOVE.W STAMINA_ACTUAL, D0 ;Tenemos en D0 la stamina actual
+    MULU.W #STAMINA_ALTO_MAX, D0 ; D0*ALTOMAX
+    DIVU.W #STAMINA_MAX, D0 ;D0 / STAMINA_MAX
+    ANDI.L #$0000FFFF, D0 ;Nos quedamos el cociente solo
     
-    *Punto de corte entre las dos partes
+    ;Dibujamos la parte de arriba  = stamina_y2 - alto_actual
+    
     MOVE.W #STAMINA_Y2, D6
     SUB.W D0, D6
     
-        *Calculamos y1 (Y2-Altura)
-    MOVE.W #STAMINA_Y2, D2
-    SUB.W D0, D2
-    
-        *dibujamos la parte gris
     CMP.W #STAMINA_Y1, D6
-    BLE .DIBUJAR_VERDE
-    
-    MOVE.W #STAMINA_X1, D1
-    MOVE.W #STAMINA_Y1, D2
-    MOVE.W #STAMINA_X2, D3
-    MOVE.W D6, D4
-    MOVE.L #COLOR_GRIS_MARCO, D5
-    BSR DIBUJAR_RECTANGULO_RELLENO
-    
-.DIBUJAR_VERDE:
-
-
+    BGE .MIN
+    MOVE.W #STAMINA_Y1, D6
+.MIN:
     CMP.W #STAMINA_Y2, D6
-    BGE .FIN
+    BLE .MAX
+    MOVE.W #STAMINA_Y2, D6
+.MAX
+
+    ;Borramos el negro de la zona vacia
+    CMP.W #STAMINA_Y1, D6 ;Miramos si hay altura
+    BLE .DIBUJAR_BLANCO
     
-    MOVE.W #STAMINA_X1, D1
-    MOVE.W D6, D2
-    MOVE.W #STAMINA_X2, D3
-    MOVE.W #STAMINA_Y2, D4
-    MOVE.L #COLOR_BLANCO, D5
-    BSR DIBUJAR_RECTANGULO_RELLENO
+    MOVE.W  #STAMINA_X1, D1
+    MOVE.W  #STAMINA_Y1, D2
+    MOVE.W  #STAMINA_X2, D3
+    MOVE.W  D6, D4
+    MOVE.L  #$00000000, D5
+    BSR     DIBUJAR_RECTANGULO_RELLENO
+.DIBUJAR_BLANCO:
+    CMP.W   #STAMINA_Y2, D6
+    BGE     .FIN
+
+    MOVE.W  #STAMINA_X1, D1
+    MOVE.W  D6, D2
+    MOVE.W  #STAMINA_X2, D3
+    MOVE.W  #STAMINA_Y2, D4
+    MOVE.L  #$00FFFFFF, D5
+    BSR     DIBUJAR_RECTANGULO_RELLENO
 .FIN:
     MOVEM.L (A7)+, D0-D6
+    
+    
     RTS
-CONSUMIR_STAMINA:
 *------------------------------------------------------------
 CONSUMIR_STAMINA:
 *Descripción: Va reduciendo la stamina cada x fotogramas (la constante)
@@ -110,6 +126,8 @@ CONSUMIR_STAMINA:
 *Variables
 STAMINA_ACTUAL: DS.W 1
 STAMINA_CONT_DELAY:   DS.W 1
+
+
 
 
 

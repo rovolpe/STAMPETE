@@ -1,4 +1,12 @@
 *-----------------------------------------------------------
+*Estructura de computadores II - STAMPETE - Práctica final
+*Ingeniería informática UIB 2026-2027
+*Matias Volpe, Arnau K. Deprez Santamaria y Jaume Cladera 
+* domínguez
+* Profesor: Antoni Burguera Burguera
+*-----------------------------------------------------------
+
+*-----------------------------------------------------------
 *COWBOY
 *Es el jugador.
 *Se puede mover hacia las cuatro direcciones utilizando WASD
@@ -74,7 +82,7 @@ COWBOY_DRAW:
     MOVE.W COWBOY_POS_Y, D4
     ADD.W #COWBOY_RADIO, D4
     
-    MOVE.L #COLOR_ROJO, D5
+    MOVE.L #$00FFFFFF, D5
     BSR DIBUJAR_ELIPSE
     
     MOVEM.L (A7)+, D1-D5
@@ -214,6 +222,8 @@ COWBOY_POS_Y: DS.W 1
 COWBOY_PREV_X: DS.W 1
 COWBOY_PREV_Y: DS.W 1
 *coord de las balas
+
+
 
 
 

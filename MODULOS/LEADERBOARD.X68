@@ -1,4 +1,13 @@
 *-----------------------------------------------------------
+*Estructura de computadores II - STAMPETE - Práctica final
+*Ingeniería informática UIB 2026-2027
+*Matias Volpe, Arnau K. Deprez Santamaria y Jaume Cladera 
+* domínguez
+* Profesor: Antoni Burguera Burguera
+*-----------------------------------------------------------
+
+
+*-----------------------------------------------------------
 *LEADERBOARD
 
 *Este es el módulo en el que implementaremos la gestión de 
@@ -424,6 +433,7 @@ LB_DIBUJADO: DS.B 1 ;BOOLEAN DE SI ESTÁ DIBUJADO O NO
 LB_BUFFER:          DS.B    LB_TAM_BUFFER
 LB_NOMBRE_TMP:      DS.B    5
                     DS.W    0
+
 
 
 

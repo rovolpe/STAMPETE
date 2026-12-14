@@ -1,4 +1,12 @@
 *-----------------------------------------------------------
+*Estructura de computadores II - STAMPETE - Práctica final
+*Ingeniería informática UIB 2026-2027
+*Matias Volpe, Arnau K. Deprez Santamaria y Jaume Cladera 
+* domínguez
+* Profesor: Antoni Burguera Burguera
+*-----------------------------------------------------------
+
+*-----------------------------------------------------------
 DERROTA
 *-----------------------------------------------------------
 *COORDS BOTON
@@ -126,6 +134,8 @@ DER_TXT_TITULO:     DC.B    'HAS PERDIDO',0
 DERROTA_DIBUJADA:   DS.B    1
 DERROTA_REGISTRADO: DS.B    1
                     DS.W    0
+
+
 
 
 

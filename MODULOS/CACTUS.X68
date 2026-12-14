@@ -1,4 +1,12 @@
 *-----------------------------------------------------------
+*Estructura de computadores II - STAMPETE - Práctica final
+*Ingeniería informática UIB 2026-2027
+*Matias Volpe, Arnau K. Deprez Santamaria y Jaume Cladera 
+* domínguez
+* Profesor: Antoni Burguera Burguera
+*-----------------------------------------------------------
+
+*-----------------------------------------------------------
 *CACTUS
 *Lógica de los cactus.
 *Se mueven en filas ocupando todo el ancho de la zona del jueg
@@ -603,10 +611,10 @@ CAC_DIBUJAR_CELDA:
     ADD.W   #CACTUS_ANCHO-1-CAC_MARGEN, D3
     MOVE.W  D7, D4
     ADD.W   #CACTUS_ALTO-1, D4
-    MOVE.L  #COLOR_VERDE_CACTUS, D5
+    MOVE.L  #$00FFFFFF, D5
     CMP.B   #CELDA_DISP, D0
     BNE     .PINTAR
-    MOVE.L  #CAC_COLOR_DISP, D5
+    MOVE.L  #$00FFFFFF, D5
 .PINTAR:
     BSR     CAC_RECT
   BRA     .FIN
@@ -777,6 +785,8 @@ CAC_TEMP:           DS.W    1       ;cuenta atras hasta la siguiente fila
 CAC_FILAS_REST:     DS.W    1       ;filas que le quedan al patron actual
 CAC_PAT_ULTIMO:     DS.W    1       ;ultimo patron elegido
                     DS.W    0
+
+
 
 
 

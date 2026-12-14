@@ -1,4 +1,13 @@
 *-----------------------------------------------------------
+*Estructura de computadores II - STAMPETE - Práctica final
+*Ingeniería informática UIB 2026-2027
+*Matias Volpe, Arnau K. Deprez Santamaria y Jaume Cladera 
+*Domínguez
+*Profesor: Antoni Burguera Burguera
+*-----------------------------------------------------------
+
+
+*-----------------------------------------------------------
 *DIBUJADO DEL MARCO
 *Por ahora es muy simple
 *-----------------------------------------------------------
@@ -52,6 +61,7 @@ DIBUJAR_MARCO:
 
     MOVEM.L (A7)+, D1-D5
     RTS
+
 *~Font name~Courier New~
 *~Font size~10~
 *~Tab type~1~

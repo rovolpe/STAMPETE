@@ -1,6 +1,14 @@
+
+*-----------------------------------------------------------
+*Estructura de computadores II - STAMPETE - Práctica final
+*Ingeniería informática UIB 2026-2027
+*Matias Volpe, Arnau K. Deprez Santamaria y Jaume Cladera 
+*Domínguez
+*Profesor: Antoni Burguera Burguera
+*-----------------------------------------------------------
 *-----------------------------------------------------------
 *SYSCONST
-*onstantes del sistema (Resolución...)
+*constantes del sistema (Resolución, traps...)
 *-----------------------------------------------------------
 ;DIMENSIONES DE LA PANTALLA
 PANTALLA_ANCHO      EQU 800
@@ -26,6 +34,8 @@ T_LEER_RATON        EQU 61
 
 T_CERRAR_JUEGO      EQU 9
 
+T_ECO_TECLADO       EQU 12
+T_HW_EXC            EQU 32
 T_GRAF_INIT         EQU 33
 T_GRAF_LIMPIAR      EQU 11
 T_GRAF_PIXEL        EQU 82
@@ -52,6 +62,9 @@ T_ESPERAR           EQU 23
 T_POSICION_RATON    EQU 86
 ;FPS TOTALES
 ;por definir
+
+
+
 
 
 

@@ -1,4 +1,12 @@
 *-----------------------------------------------------------
+*Estructura de computadores II - STAMPETE - Práctica final
+*Ingeniería informática UIB 2026-2027
+*Matias Volpe, Arnau K. Deprez Santamaria y Jaume Cladera 
+*Domínguez
+*Profesor: Antoni Burguera Burguera
+*-----------------------------------------------------------
+
+*-----------------------------------------------------------
 *CONST
 *Contiene las constantes (coordenadas, colores...)
 *-----------------------------------------------------------
@@ -44,10 +52,6 @@ BTN_LEADERBOARD_Y1   EQU 320
 BTN_LEADERBOARD_X2   EQU 200
 BTN_LEADERBOARD_Y2   EQU 380
 
-BTN_CERRAR_X1        EQU 100
-BTN_CERRAR_Y1        EQU 520
-BTN_CERRAR_X2        EQU 220
-BTN_CERRAR_Y2        EQU 580
 
 ;COLORES
 COLOR_NEGRO             EQU $00000000
@@ -74,6 +78,8 @@ COWBOY_Y_MAX    EQU 530
                          
 COWBOY_DELAY_MAX    EQU 1 ;El cooldown para que se mueva el cowboy, lo añadi porque se movia demasiado rapido
 STAMINA_DELAY_MAX   EQU 2 ;LO MISMO PARA LA BARRA DE STAMINA
+
+
 
 
 

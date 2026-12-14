@@ -1,4 +1,12 @@
 *-----------------------------------------------------------
+*Estructura de computadores II - STAMPETE - Práctica final
+*Ingeniería informática UIB 2026-2027
+*Matias Volpe, Arnau K. Deprez Santamaria y Jaume Cladera 
+* domínguez
+* Profesor: Antoni Burguera Burguera
+*-----------------------------------------------------------
+
+*-----------------------------------------------------------
 *CONTADOR
 *Contador del tiempo que saldrá a la izquierda arriba y se usará
 *para poder ordenar el leaderboard y se escribirá ahi.
@@ -264,6 +272,7 @@ CONTADOR_MINUTOS:  DS.W 1
 ULTIMO_TIEMPO: DS.L 1
 CONTADOR_CAMBIO: DS.B 1
     DS.W 0
+
 
 
 

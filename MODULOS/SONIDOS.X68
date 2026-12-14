@@ -1,4 +1,12 @@
 *-----------------------------------------------------------
+*Estructura de computadores II - STAMPETE - Práctica final
+*Ingeniería informática UIB 2026-2027
+*Matias Volpe, Arnau K. Deprez Santamaria y Jaume Cladera 
+*Domínguez
+*Profesor: Antoni Burguera Burguera
+*-----------------------------------------------------------
+
+*-----------------------------------------------------------
 ;SONIDOS
 *-----------------------------------------------------------
 *REPRODUCE EL SONIDO DEL DISPARO
@@ -20,6 +28,7 @@ INIT_SONIDOS:
 
 SND_PRUEBA_RUTA:    DC.B    'SND\PRUEBA.wav',0
                     DS.W    0
+
 *~Font name~Courier New~
 *~Font size~10~
 *~Tab type~1~
