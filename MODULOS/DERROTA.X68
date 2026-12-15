@@ -36,18 +36,22 @@ ENTRAR_DERROTA:
 *NO SE ISE S AQUI O EN REGISTRAR_PUNTUACION
 *PERO HAY QUE MIRARLO
 *!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
     MOVEM.L D1-D2/A0, -(A7)
 
     TST.B   DERROTA_REGISTRADO ;Miramos si se ha registrado
     BNE     .YA_REGISTRADO
-
+    
+    CLR.L D1
     MOVE.W  CONTADOR_MINUTOS, D1 ;Ponemos en D1 el contador de min
+    
+    CLR.L D2
     MOVE.W  CONTADOR_SEGUNDOS, D2 ;En D2 el de sec
     LEA     JUGADOR_NOMBRE, A0 ;En A0 el nombre del jugador
     BSR     REGISTRAR_PUNTUACION ;Registramos la puntuación
     MOVE.B  #1, DERROTA_REGISTRADO ;Activamos flag
  
-.YA_REGISTRADO: ;Si ya está registrado no lo registra
+.YA_REGISTRADO: ;Si ya está registrado se salta el apartado de registrar
     CLR.B   DERROTA_DIBUJADA
     BSR     BORRAR_PANTALLA ;Pone estado de derrota en el juego
     MOVE.B  #ESTADO_VAL_DERROTA, ESTADO_JUEGO
@@ -99,6 +103,8 @@ GESTIONAR_DERROTA:
 *Si se pulsa, limpia flags/pantalla, espera a soltar el clic
 *y vuelve al estado de menu.
 
+*Escribe en ficheros el leaderboard
+
 *Funciona igual que los del menú. 
 *TODO: Crear subrutina para no repetirnos (opcional)
 *Entrada: (MOUSE_X), (MOUSE_Y), (MOUSE_CLICK)
@@ -106,6 +112,8 @@ GESTIONAR_DERROTA:
 *Registros modificados: ninguno
 *-----------------------------------------------------------
     MOVEM.L D0-D2, -(A7)
+    
+
 
     MOVE.B  MOUSE_CLICK, D0
     BTST    #0, D0
@@ -155,6 +163,8 @@ DER_TXT_TITULO:     DC.B    'HAS PERDIDO',0
 DERROTA_DIBUJADA:   DS.B    1
 DERROTA_REGISTRADO: DS.B    1
                     DS.W    0
+
+
 
 
 

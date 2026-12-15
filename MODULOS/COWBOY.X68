@@ -15,29 +15,41 @@
 
 *-----------------------------------------------------------
 COWBOY_INIT:
+*Descrippción: Inicializa las coordenadas del cowboy
+*I: Nada
+*O: Nada
+*Registros modificados: Nada
 *-----------------------------------------------------------
-    MOVE.L D0, -(A7)
-    ;Coordenadas pasan a ser las iniciales
-    ;Las hacemos aleatorias? 
+    ;Pone las cooordenadas iniciales como actuales
     MOVE.W   #COWBOY_INIT_X, COWBOY_POS_X
     MOVE.W   #COWBOY_INIT_Y, COWBOY_POS_Y
     
     
     MOVE.W  #COWBOY_INIT_X, COWBOY_PREV_X
     MOVE.W  #COWBOY_INIT_Y, COWBOY_PREV_Y
-
-    MOVE.L (A7)+, D0
+    
     RTS
 *-----------------------------------------------------------
 COWBOY_ERASE:
 
 *Descripción: Borra el dibujo del cowboy
-*Entrada: nada
-*Salida: nada
+*I: nada
+*O: nada
 *Registros modificados: nada
 *-----------------------------------------------------------
     MOVEM.L D1-D5, -(A7)
 
+
+;TODO: Por ahora borra una elipse pq eres una elipse
+;Cuando seas un personaje borrará rectangularmente 
+;toda la hitbox
+
+    ;X1 = X1 ANTERIOR - RADIO
+    ;X2 = X2 ANTERIOR + RADIO
+    ;Y1 = Y1 ANTERIOR - RADIO
+    ;Y2 =  Y2 ANTERIOR + RADIO
+    
+    ;DIBUJA EN NEGRO UNA ELIPSE
     MOVE.W  COWBOY_PREV_X, D1
     SUB.W   #COWBOY_RADIO, D1
     MOVE.W  COWBOY_PREV_Y, D2
@@ -55,8 +67,8 @@ COWBOY_ERASE:
 COWBOY_DRAW:
 *Descripción: Dibuja el cowboy en las coordenadas que hay en memoria
 *Y las calcula
-*Entrada: nada
-*Salida: nada
+*I: nada
+*O: nada
 *Registros modificados: nada
 *-----------------------------------------------------------
     MOVEM.L D1-D5, -(A7)
@@ -82,6 +94,10 @@ COWBOY_DRAW:
     MOVE.W COWBOY_POS_Y, D4
     ADD.W #COWBOY_RADIO, D4
     
+    ;Dibuja elipse blanca
+    
+    
+    ;TODO: QUE NO DIBUJE UNA ELIPSE QUE DIBUJE EL PERSONAJE
     MOVE.L #$00FFFFFF, D5
     BSR DIBUJAR_ELIPSE
     
@@ -90,15 +106,16 @@ COWBOY_DRAW:
 *-----------------------------------------------------------
 COWBOY_DET_MOV:
 
-*Descripción: Detecta el movimiento del jugador segun WASD y devuelve
-* en D0 y D1 las coords X e Y de la posicion nueva a la que tendria que moverse
-*Entrada: nada
-*Salida: D0 y D1 coords
+*Descripción: Detecta el movimiento del jugador segun WASD 
+*y devuelve  en D0 y D1 las coords X e Y de la posicion 
+* nueva a la que tendria que moverse
+*I: nada
+*O: D0 y D1 coords
 *Registros modificados: D0 y D1
 *-----------------------------------------------------------  
 
 *Recordatorio de como funciona el lector de WASD:
-* Tenemos 4 bits que detectan la WASD en ese orden.
+* Tenemos 4 B que detectan la WASD en ese orden.
   
         MOVE.L D2, -(A7)
         
@@ -137,14 +154,13 @@ COWBOY_UPDATE_COORDS:
 
 *Descripción: Te actualiza las coordenadas del cowboy teniendo
 *en cuenta las colisiones con los bordes de la pantalla
-*Entrada: D0 = X D1 = Y ya calculadas (COORDS NUEVAS)
-*Salida: NADA
+*I: D0 = X D1 = Y ya calculadas (COORDS NUEVAS)
+*O: NADA
 *Registros modificados: nada (pero actualiza las posiciones de memoria)
 *-----------------------------------------------------------
         
         
         ;Colisiones con los bordes de la pantalla
-        
         ;DETECCIÓN CON LADOS DERECHO E IZQUIERDO
 
         CMP.W #COWBOY_X_MAX, D0
@@ -194,15 +210,16 @@ COWBOY_UPDATE:
     MOVEM.L (A7)+, D0-D3
     RTS
 *-----------------------------------------------------------
-BULLET_INIT
+BULLET_INIT:
 *-----------------------------------------------------------
-
+*TODO: TODA LA SUBRUTINA
 *Gestiona un cooldown (supongo)
 *Comprueba si hizo click y busca donde
 *Crea la bala
+RTS
 
 *-----------------------------------------------------------
-BULLET_UPDATE
+BULLET_UPDATE:
 *-----------------------------------------------------------
 *Mover las balas a la coordenada clickada
 *Bucle que comprueba cuando borrarla (si choca o se va fuera
@@ -210,10 +227,10 @@ BULLET_UPDATE
 *borrar la bala
 
 
-
+;TODO: TODA LA SUBRUTINA
 
 *-----------------------------------------------------------
-*6. VARIABLES
+*VARIABLES
 *-----------------------------------------------------------
 *COORDENADAS
 COWBOY_POS_X: DS.W 1
@@ -222,6 +239,9 @@ COWBOY_POS_Y: DS.W 1
 COWBOY_PREV_X: DS.W 1
 COWBOY_PREV_Y: DS.W 1
 *coord de las balas
+
+
+
 
 
 

@@ -9,7 +9,11 @@
 
 *-----------------------------------------------------------
 *DIBUJADO DEL MARCO
-*Por ahora es muy simple
+*Por ahora es muy simple. Por ahora dibujará 4 rectángulos
+* En los 4 lados. Más adelante lo cambiaremos a imagenes 
+*cargadas que hagan que se vea como las paredes de piedra
+
+*TODO: Cambiar a visualizador
 *-----------------------------------------------------------
 
 MARCO_GROSOR    EQU 4
@@ -23,36 +27,38 @@ MARCO_Y2            EQU COWBOY_Y_MAX+COWBOY_RADIO+1     ;abajo
 *-----------------------------------------------------------
 DIBUJAR_MARCO:
 *Descripcion: Dibuja las 4 barras blancas del marco
-*Entrada: nada
-*Salida: nada
+*I: nada
+*O: nada
 *Registros modificados: nada
 *-----------------------------------------------------------
     MOVEM.L D1-D5, -(A7)
 
+    ;EL COLOR SIEMPRE ES BLANCO
     MOVE.L  #COLOR_BLANCO, D5
 
-    ;Barra superior
+
+    ;SUPERIOR
     MOVE.W  #MARCO_X1-MARCO_GROSOR+1, D1
     MOVE.W  #MARCO_Y1-MARCO_GROSOR+1, D2
     MOVE.W  #MARCO_X2+MARCO_GROSOR-1, D3
     MOVE.W  #MARCO_Y1, D4
     BSR     DIBUJAR_RECTANGULO_RELLENO
 
-    ;Barra inferior
+    ;INFERIOR
     MOVE.W  #MARCO_X1-MARCO_GROSOR+1, D1
     MOVE.W  #MARCO_Y2, D2
     MOVE.W  #MARCO_X2+MARCO_GROSOR-1, D3
     MOVE.W  #MARCO_Y2+MARCO_GROSOR-1, D4
     BSR     DIBUJAR_RECTANGULO_RELLENO
 
-    ;Barra izquierda
+    ;IZQ
     MOVE.W  #MARCO_X1-MARCO_GROSOR+1, D1
     MOVE.W  #MARCO_Y1, D2
     MOVE.W  #MARCO_X1, D3
     MOVE.W  #MARCO_Y2, D4
     BSR     DIBUJAR_RECTANGULO_RELLENO
 
-    ;Barra derecha
+    ;DER
     MOVE.W  #MARCO_X2, D1
     MOVE.W  #MARCO_Y1, D2
     MOVE.W  #MARCO_X2+MARCO_GROSOR-1, D3
@@ -61,6 +67,7 @@ DIBUJAR_MARCO:
 
     MOVEM.L (A7)+, D1-D5
     RTS
+
 
 *~Font name~Courier New~
 *~Font size~10~

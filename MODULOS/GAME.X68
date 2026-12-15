@@ -67,7 +67,7 @@ GAME_UPDATE:
     BSR REPRODUCIR_SONIDO
     
     ;Actualizamos el contador
-    BSR ACTUALIAR_CONTADOR
+    BSR ACTUALIZAR_CONTADOR
     
     ;Consumimos y redibujamos la stamina
     BSR CONSUMIR_STAMINA
@@ -161,6 +161,8 @@ GAME_DRAW:
                  DS.W    0
 ESTADO_JUEGO:    DS.B    1
                  DS.W    0
+
+
 
 
 

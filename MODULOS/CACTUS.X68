@@ -26,12 +26,13 @@
 
 *1. SUBRUTINAS DE LEER Y ANALIZAR LOS PATRONES DEL TXT
 
-* El programa ha de leer el ficheroy convertir en el 
-*formato que toca (parsear) el fichero, si no lo lee bien
-*He añadido unos patrones default, borrar más adelante si eso
+* El programa ha de leer el ficheroy parsear
+*  el ficheroo
 
-* Llama a la subrutina CACTUS_CARGAR_PATRONES, que es la principal,
-*Esta llama a CAC_LEER_FICHERO y si los ha leído llama a CAC_PARSEAR
+* Llama a la subrutina CACTUS_CARGAR_PATRONES, 
+* que es la principal,
+*Esta llama a CAC_LEER_FICHERO y tras leerlos
+* llama a CAC_PARSEAR
 
 *CAC_LEER_FICHERO : Abre PATRONES.txt en modo lectura y usa 
 *La subrutina de SYSTEM para abrir el archivo y para leerlo
@@ -69,48 +70,6 @@
 
 
 
-*CONSTANTES
-*tipos de celdas
-CELDA_VACIA         EQU 0
-CELDA_NORMAL        EQU 1
-CELDA_DISP          EQU 2
-CELDA_FLOR          EQU 3
-
-
-
-;Movimiento y generacion
-CAC_VEL             EQU 4           ;numero de pixeles que baja cada fila por fotograma
-
-;Coordenadas de zonas
-CAC_ZONA_X1         EQU 80
-CAC_ZONA_X2         EQU 719
-CAC_ZONA_Y1         EQU 105
-CAC_ZONA_Y2         EQU 545
-
-CAC_COLS            EQU 16
-CAC_X0              EQU CAC_ZONA_X1+((CAC_ZONA_X2-CAC_ZONA_X1+1)-CAC_COLS*CACTUS_ANCHO)/2
-CAC_ANCHO_TOTAL     EQU CAC_COLS*CACTUS_ANCHO
-CAC_Y_INICIO        EQU CAC_ZONA_Y1-CACTUS_ALTO
-CAC_Y_FIN           EQU CAC_ZONA_Y2+1
-CAC_ESPACIO_FILAS   EQU 40          ;fotogramas entre filas de un patron
-.TO
-;Dibujo
-CAC_MARGEN          EQU 2           ;margen entre cactus
-CAC_FLOR_LADO       EQU 30
-CAC_FLOR_DX         EQU (CACTUS_ANCHO-CAC_FLOR_LADO)/2
-CAC_FLOR_DY         EQU (CACTUS_ALTO-CAC_FLOR_LADO)/2
-CAC_COLOR_DISP      EQU $0060E060   
-
-;Tamanos de tablas
-MAX_FILAS           EQU 8           ;filas simultaneas en pantalla
-CAC_MAX_PATRONES    EQU 8
-CAC_PAT_TAM         EQU 6           ;4 bytes puntero y 2 bytes n filas
-CAC_BUF_TAM         EQU 2048        ;bytes maximos que se leen del fichero
-
-FILA_Y              EQU 0           ;.W  Y de la fila (con signo)
-FILA_ACTIVA         EQU 4           ;.B  0 = ranura libre
-FILA_CELDAS         EQU 6           ;CAC_COLS bytes, uno por celda
-FILA_TAM            EQU FILA_CELDAS+CAC_COLS
 
 *-----------------------------------------------------------
 CACTUS_CARGAR_PATRONES
@@ -118,6 +77,9 @@ CACTUS_CARGAR_PATRONES
 *Pone a 0 el numero de patrones, llama a leer el fichero y 
 *Si ha leido llama a la subrutina de parsear. Si no existe copia
 *Los patrones por defecto y los parsea
+*I: Nada
+*O: Nada
+*Reg modificados: nda
 *-----------------------------------------------------------
     MOVEM.L D0, -(A7)
     CLR.W   CAC_NUM_PATRONES
@@ -133,47 +95,49 @@ CACTUS_CARGAR_PATRONES
  
 *-----------------------------------------------------------
 CAC_LEER_FICHERO:
-*Descripcion: Lee el fichero de patrones al buffer de texto
+*Descripcion: Lee el fichero de patrones y lo pone en el buffer
 *Abre PATRONES.TXT en modo lectura, lee hasta 16 bytes, cierra
 *el archivo y devuelve el número de bytes leídos
-*Entrada: nada
-*Salida: D0.L = bytes leidos (0 si no existe o hay error)
+*I: nada
+*O: D0.L = bytes leidos
 *Registros modificados: D0
 *-----------------------------------------------------------
     MOVEM.L D1-D2/D4/A0/A2, -(A7)
 
 
-    LEA     CAC_ARCHIVO_NOMBRE, A0
-    CLR.L   D1                      ;0 = abrir uno que ya existe
+    LEA     CAC_ARCHIVO_NOMBRE, A0 ;cargamos en A0 el nombre del fichero
+    CLR.L   D1 ;0 en D1 = abrir uno que ya existe
     BSR     ABRIR_ARCHIVO
-    TST.W   D0
-    BNE     .ERROR                  ;D1.L = ID del archivo
+    TST.W   D0 ;ABRIR_ARCHIVO devuelve 0 en D0 si va todo bien
+    BNE     .ERROR ;D1.L = ID del archivo
 
     LEA     CAC_BUFFER, A2          ;A2 = donde va el siguiente byte
-    CLR.L   D4                      ;D4 = bytes leidos hasta ahora
+    CLR.L   D4                      ;D4 es un contador de bytes leidos
 .LEER_BYTE:
-    CMP.L   #CAC_BUF_TAM, D4
-    BGE     .CERRAR                 ;buffer lleno
-    CLR.B   (A2)                    ;si no llega nada, el byte queda a 0
-    MOVEA.L A2, A0
-    MOVE.L  #1, D2                  ;un solo byte
+    CMP.L   #CAC_BUF_TAM, D4 ;Si se leyeron los maximos está lleno
+    BGE     .CERRAR 
+    CLR.B   (A2) ;Dejamos el byte en 0
+    MOVEA.L A2, A0 ;Lo pasamos a A0
+    MOVE.L  #1, D2  D0 = 1 (Para LEER_ARCHIVO que le dice que lee solo 1B)
     BSR     LEER_ARCHIVO            ;D0.W = estado, D2.L = bytes leidos
-    CMP.W   #2, D0
-    BGE     .CERRAR                 ;error: se deja de leer
-    TST.L   D2
-    BEQ     .CERRAR                 ;no ha llegado ningun byte: fin
-    TST.B   (A2)
-    BEQ     .CERRAR                 ;un 0 no es texto: fin
-    ADDQ.L  #1, A2
-    ADDQ.L  #1, D4
-    BRA     .LEER_BYTE
+    CMP.W   #2, D0 ; Si D0 == 2 error
+    BGE     .CERRAR ;dejamos de leer
+    TST.L   D2 ;Si D2 es 0 no lleg´ningun byte, cerramos
+    BEQ     .CERRAR 
+    TST.B   (A2) ;IGUAL
+    BEQ     .CERRAR 
+    ADDQ.L  #1, A2 ;A2++
+    ADDQ.L  #1, D4 ;D4++
+    BRA     .LEER_BYTE ;Vuelve a leer un byte
 
 .CERRAR:
+    ;Cierra el archivo
     BSR     CERRAR_ARCHIVO
-    MOVE.L  D4, D0                  ;D0 = bytes leidos (0 = nada)
+    MOVE.L  D4, D0 ;Ponemos el total de bytes leidos en D0
     BRA     .FIN
 
 .ERROR:
+    ;Si hay algun error lo cleareamos 
     CLR.L   D0
 
 .FIN:
@@ -195,32 +159,54 @@ CAC_PARSEAR:
 
     LEA     CAC_BUFFER, A1 ;Cargamos el buffer en A1
     MOVEA.L A1, A2 ;Lo pasamos a A2
+    ;D0 funciona como indice
     LEA     0(A1,D0.L), A3 ; cargamos en A3 la dirección de A1 +D0
-    LEA     CAC_PAT_TABLA, A0
-    CLR.L   D0  
+    LEA     CAC_PAT_TABLA, A0 ;Cargamos la tabla de patrones en A0
+    
+    ;Cleareamos registros para usarlos
+    CLR.L   D0 
     CLR.W   D2
     CLR.W   D3
     CLR.W   D4
 
 .LEER:
+    ;Siempre que A1 esté por debajo de A3 lee un byte
     CMPA.L  A3, A1 
     BLT     .HAY_CHAR
-    ;Fin del texto: simulamos dos saltos de linea. El primero cierra la
-    ;ultima linea y el segundo cierra el ultimo patron.
+    
+    
+    ;Esto para comparar si se ha terminado el texto
+    ;D0 debería valer 0 al acabar el fichero pq .LEER
+    ;Lo clearea
+    
+    ;Por eso, si es 2 o más ya se han hecho los dos
+    ;cierres
+    ;saltamos a fin de texto
     CMP.W   #2, D0
     BGE     .FIN_TEXTO
+    ;Si aun no llegó a 2 le suma 1 y salta a FIN_LINEA
+    ;Es decir, que hace lo que haría si hubiese leido un 
+    ;\n
     ADDQ.W  #1, D0
     BRA     .FIN_LINEA
-;Lee cada carácter y lo traduce al tipo de celda
+    
+;Leer caracteres
 .HAY_CHAR:
+    ;Leemos un byte con postincremento de A1 y lo metemos en D1
     MOVE.B  (A1)+, D1
-    CMP.B   #10, D1                 ;Si es saltoo de linea va a fin linea
+    CMP.B   #10, D1 ;Si es un 10 es un salto de linea
     BEQ     .FIN_LINEA
-    CMP.B   #13, D1                 ;Ignora CR (no leia bien sino)
+    
+    ;El programa fallaba y por lo visto era por una cosa de windows
+    ;que el fichero tenia un carácter llamado CR (Carriage Return) 
+    ;con ASCII 13. Con esto se lo salta. Si es eso va a leer directo
+    CMP.B   #13, D1
     BEQ     .LEER
 
-    CLR.B   D5                      ;En D5 tenemos el valor de la celda
+    CLR.B   D5 ;En D5 tenemos el valor de la celda
+    
     ;Lo comparamos con los valores posibles y saltamos a cada caso
+    
     CMP.B   #'N', D1
     BEQ     .ES_N
     CMP.B   #'n', D1
@@ -229,50 +215,70 @@ CAC_PARSEAR:
     BEQ     .ES_D
     CMP.B   #'d', D1
     BEQ     .ES_D
-    BRA     .GUARDAR                ;cualquier otro caracter será vacío
-    ;N es una celda normal
+    BRA     .GUARDAR ;cualquier otro caracter será vacío
+
+
+;N es una celda normal, pone el valor de CELDA_NORMAL en D5
 .ES_N:
     MOVE.B  #CELDA_NORMAL, D5
     BRA     .GUARDAR
-    ;D es una celda con flor, disparable
+
+
+;D es una celda con flor las que son disparables
 .ES_D:
     MOVE.B  #CELDA_DISP, D5
-    ;Guarda en al fila actual y cuenta columnas
+    
+;Guarda en al fila actual y cuenta columnas
 .GUARDAR:
     CMP.W   #CAC_COLS, D2 ;Si D2 ya llegó a mirar 16 columnas
-    BGE     .SIG_COL    ;Si no sigue mirando la siguiente
+    BGE     .SIG_COL    ;no sigue mirando la siguiente
+    
     MOVE.B  D5, 0(A2,D2.W) ;Escribe el valor de celda en la posición 0(A2,D2) A2+D2.
-    ;Si ya son 16 esto no lo haría y iría directo a la siguiente columna
+    ;(Si ya son 16 esto no lo haría e iría directo a la siguiente columna)
+    
 .SIG_COL:
     ADDQ.W  #1, D2
     BRA     .LEER
+    
 ;Valida que tipo de linea terminó
+
+;D2 es el numero de columnas
 .FIN_LINEA:
-    CMP.W   #CAC_COLS, D2 ;Aquí la fila tendrúa el ancho exacto
+    CMP.W   #CAC_COLS, D2 ;Si es de la misma longitud 
+                          ;es una fila válida
     BEQ     .FILA_VALIDA
     TST.W   D2 ;Si es 0 está vacía
     BEQ     .LINEA_VACIA
-    CLR.W   D2       ;Cualquier otra cosa la descartamos
+    CLR.W   D2 ;Si no tiene exactamente la longitud que toca
+    ;que en principio es 16, salta
     BRA     .LEER
 
+;La fila es válida
 .FILA_VALIDA:
-    TST.W   D3 ;D3 = La cantidad de filas acumuladas en el patrón actual
+    TST.W   D3 ;D3 tiene número de filas del patrón actual
+    ;Si no es 0 no es la primera
     BNE     .NO_PRIMERA
-    MOVEA.L A2, A4            ;Significa que es la primera fila de un patrón nuevo
+    MOVEA.L A2, A4 ;Caso que sea la primera
+    
 .NO_PRIMERA:
-    LEA     CAC_COLS(A2), A2         ;Mantiene A4(no es la primera fila)
-    ADDQ.W  #1, D3
+    LEA     CAC_COLS(A2), A2 ;Carga las columnas
+                            ;Mantiene A4(no es la primera fila)
+    ADDQ.W  #1, D3 ;Número de filas del patrón++
     CLR.W   D2
     BRA     .LEER
 
 .LINEA_VACIA: ;Aquí la linea está vacía
     TST.W   D3 ;Si d3 está vacío no hay ningún patrón abierto
-    BEQ     .LEER                   ;vuelve a leer
-    CMP.W   #CAC_MAX_PATRONES, D4 ;Miras si D4 ha llegado a 8
-    BGE     .PAT_LLENA              ;lo descartas
-    MOVE.L  A4, (A0)+               
+    BEQ     .LEER  ;vuelve a leer otro
+    CMP.W   #CAC_MAX_PATRONES, D4 ;Miras si D4 ha llegado al limite
+    BGE     .PAT_LLENA ;si es asi la descarta
+    ;si no lo es, cargamos A4 en A0 con postincremento
+    MOVE.L  A4, (A0)+
+    ;Cargamos el numero de filas del patron actual en A0 con postincremento               
     MOVE.W  D3, (A0)+            
-    ADDQ.W  #1, D4
+    ADDQ.W  #1, D4 ;D4++ (Numero de patrones validos guardados)
+    
+    
 .PAT_LLENA:
     CLR.W   D3
     BRA     .LEER
@@ -284,10 +290,10 @@ CAC_PARSEAR:
 
 *-----------------------------------------------------------
 CACTUS_INIT:
-*Descripcion: Libera todas las filas y reinicia el generador.
-*Llamar al empezar cada partida.
-*Entrada: nada
-*Salida: nada
+*Libera todas las filas y reinicia el generador.
+
+*I: nada
+*O: nada
 *Registros modificados: nada
 *-----------------------------------------------------------
     MOVEM.L D0/A0, -(A7)
@@ -320,18 +326,20 @@ CACTUS_UPDATE:
 
 *-----------------------------------------------------------
 CAC_MOVER:
-*Descripcion: Baja un total de CAC_VEL pixeles 
+*Descripcion: Baja un total de CAC_VEL pixeles la fila de
+;cactus 
 *Entrada: nada
 *Salida: nada
 *Registros modificados: nada
 *-----------------------------------------------------------
     MOVEM.L D0/D2/A0, -(A7)
     ;Esto para recorrer todas las filas
-    LEA     CAC_FILAS, A0
+    LEA     CAC_FILAS, A0 ;Cargamos las filass en A0
     MOVE.W  #MAX_FILAS-1, D2
-    ;Este bucle recorre todas las ranuras, si una fila está activa suma
-    ;CAC_VEL a FILA_Y, si está al final (>= CAC_Y_FIN) la borra y marca su ranura
-    ;Como activa
+    
+    ;Este bucle recorre todas las ranuras, si una fila está activa 
+    ;suma CAC_VEL a FILA_Y, si está al final (>= CAC_Y_FIN) la 
+    ;borra y marca su ranura Como activa
 .BUCLE:
     TST.B   FILA_ACTIVA(A0)
     BEQ     .SIG
@@ -354,37 +362,47 @@ CAC_MOVER:
 *-----------------------------------------------------------
 CAC_GENERAR:
 *Gestiona el temporizador, cuando llega a 0 llama a elegir patrón
-*y intenta crear una fila, si la crea, avanza CAC_PTR_FILA, le resta 
-*1 a filas restanates
-*Entrada: nada
-*Salida: nada
+*e intenta crear una fila, si la crea, avanza CAC_PTR_FILA, 
+* le resta 1 a filas restanates
+*I: nada
+*O: nada
 *Registros modificados: nada
 *-----------------------------------------------------------
     MOVEM.L D0, -(A7)
     ;Mira la cuenta atrás, si es 0, ya toca, sino, le resta 1
     TST.W   CAC_TEMP
     BEQ     .TOCA
-    SUBQ.W  #1, CAC_TEMP
-    BNE     .FIN                    ;todavia no toca
+    SUBQ.W  #1, CAC_TEMP ;Temporizador--
+    BNE     .FIN ;todavia no toca
 
+
+;Aquí toca generar otra fila
 .TOCA:
     TST.W   CAC_FILAS_REST ;Mira cuantas filas restantes hay
-    BNE     .CREAR              ; si no es 0 significa que seguimos con el patron actual
-    BSR     CAC_ELEGIR_PATRON ;Selecciona un patrón nuevo 
-    TST.W   CAC_FILAS_REST
-    BNE     .CREAR
-    MOVE.W  #SPAWN_TIEMPO, CAC_TEMP ;no hay patrones validos: reintentar luego
+    BNE     .CREAR ; si no es 0 significa que seguimos con el patron actual
+    
+    BSR     CAC_ELEGIR_PATRON ; Si es 0 selecciona un patrón nuevo 
+    TST.W   CAC_FILAS_REST ;Mira otra vez cuantas filass restantes hay
+    BNE     .CREAR ;Si no es 0 significa que seguimos en el patron actual
+    
+    MOVE.W  #SPAWN_TIEMPO, CAC_TEMP ;Si no hay patrones validos reinicia el 
+                                    ;temporizador
     BRA     .FIN
 
+
 .CREAR:
-    BSR     CAC_CREAR_FILA          ;D0 = 1 si habia ranura libre
+    
+    BSR     CAC_CREAR_FILA ;Va a crear la fila. 
+    ; si D0 = 1 habia una ranura libre
     TST.B   D0
-    BEQ     .FIN                    ;No se pudo crear la fila
+    BEQ     .FIN ;No se pudo crear la fila
+    
     ADD.L   #CAC_COLS, CAC_PTR_FILA ;Le sumamos las columnas (16)
     SUBQ.W  #1, CAC_FILAS_REST ; Filas restantes--
     BNE     .ENTRE_FILAS ;Si aun quedan filas
     MOVE.W  #SPAWN_TIEMPO, CAC_TEMP ;fin del patron
     BRA     .FIN
+    
 .ENTRE_FILAS:
     MOVE.W  #CAC_ESPACIO_FILAS, CAC_TEMP ;cargamos CAC_ESPACIO_FILAS en CAC_TEMP
 
@@ -396,13 +414,13 @@ CAC_GENERAR:
 CAC_ELEGIR_PATRON:
 *Descripcion: Elige un patrón al azar, y elige el patrón, evitando 
 *elegir el anterior y cargando los datos del patrón que ha elegido
-*Entrada: nada
-*Salida: (CAC_PTR_FILA), (CAC_FILAS_REST)
+*I: nada
+*O: (CAC_PTR_FILA), (CAC_FILAS_REST)
 *Registros modificados: nada
 *-----------------------------------------------------------
     MOVEM.L D1-D2/A0, -(A7)
 
-    MOVE.W  CAC_NUM_PATRONES, D2 ;Cargamos el número de patrones en D0
+    MOVE.W  CAC_NUM_PATRONES, D2 ;Cargamos el número de patrones en D2
     BEQ     .FIN                    ;Si no hay, fin
     MOVE.W  D2, D1          ;Copiamos D2 en D1
     BSR     GENERAR_ALEATORIO       ;Generamos un numero aleatorio
@@ -412,7 +430,8 @@ CAC_ELEGIR_PATRON:
     CMP.W   CAC_PAT_ULTIMO, D1 ;Comparamos con el indice
     BNE     .USAR ;Si es distinto al ultimo patron se queda con ese
     ADDQ.W  #1, D1  ; si es el mismo le suma 1        
-    CMP.W   D2, D1 ; si al sumar se pasa del total que hay vuelve al principio con el clr d1
+    CMP.W   D2, D1 ; si al sumar se pasa del total que hay vuelve 
+                    ;al principio con el clr d1
     BLT     .USAR
     CLR.W   D1
 
@@ -433,32 +452,32 @@ CAC_ELEGIR_PATRON:
 CAC_CREAR_FILA:
 *Descripcion: Busca una ranura libre y copia en ella la fila
 *apuntada por CAC_PTR_FILA, arriba de la pantalla.
-*Entrada: (CAC_PTR_FILA)
-*Salida: D0.B = 1 si se creo, 0 si no habia ranura libre
+*I: (CAC_PTR_FILA)
+*O: D0.B = 1 si se creo, 0 si no habia ranura libre
 *Registros modificados: D0
 *-----------------------------------------------------------
     MOVEM.L D1/A0-A1, -(A7)
 
     LEA     CAC_FILAS, A0
-    MOVE.W  #MAX_FILAS-1, D1
+    MOVE.W  #MAX_FILAS-1, D1 ;contador para el dbra
 .BUSCAR:
-    TST.B   FILA_ACTIVA(A0)
+    TST.B   FILA_ACTIVA(A0) ;miramos si está activa la fila actual
     BEQ     .LIBRE
-    LEA     FILA_TAM(A0), A0
-    DBRA    D1, .BUSCAR
+    LEA     FILA_TAM(A0), A0 ;si está ocupada avanzamos a la siguiente
+    DBRA    D1, .BUSCAR ;dbra segun D1
     CLR.B   D0
     BRA     .FIN
 
 .LIBRE:
-    MOVE.W  #CAC_Y_INICIO, FILA_Y(A0)
-    MOVE.B  #1, FILA_ACTIVA(A0)
-    MOVEA.L CAC_PTR_FILA, A1
-    LEA     FILA_CELDAS(A0), A0
-    MOVE.W  #CAC_COLS-1, D1
+    MOVE.W  #CAC_Y_INICIO, FILA_Y(A0) ;Coord y inicial fijada
+    MOVE.B  #1, FILA_ACTIVA(A0) ;fila activa
+    MOVEA.L CAC_PTR_FILA, A1 ;A1 apunta a la fila de origen
+    LEA     FILA_CELDAS(A0), A0 ; a0 apunta al principio de fila_celdas
+    MOVE.W  #CAC_COLS-1, D1 ; contador para el dbra
 .COPIAR:
-    MOVE.B  (A1)+, (A0)+
-    DBRA    D1, .COPIAR
-    MOVE.B  #1, D0
+    MOVE.B  (A1)+, (A0)+ ;copiamos 1B de celda de origen a destino
+    DBRA    D1, .COPIAR ;bucle
+    MOVE.B  #1, D0 ;d0 = 1 (lo devuelve si se ha creado bien)
 
 .FIN:
     MOVEM.L (A7)+, D1/A0-A1
@@ -468,23 +487,44 @@ CAC_CREAR_FILA:
 CAC_COLISION_JUGADOR:
 *Descripcion: Comprueba las celdas que toca el cowboy. Si toca cactus
 *Le resta stamina, le suma si toca flor y el cactus desaparece al tocarse
-*Entrada: (COWBOY_POS_X), (COWBOY_POS_Y)
-*Salida: nada
+*I: (COWBOY_POS_X), (COWBOY_POS_Y)
+*O: nada
 *Registros modificados: nada
 *
 *-----------------------------------------------------------
     MOVEM.L D0-D7/A0-A1, -(A7)
 
+
+
+*///////////////////////////////
+*1. Calcula columnas en las
+*que cae el cowboy
+
+*Mira que columnas toca
+
+*2 Revisa las filas que se solapan
+*En coord Y
+
+*Suma o resta stamina
+
+*Limpia la celda
+
+*Está hecho así para gastar menos,
+*Solo comprueba la columna si está
+*dentro de la coordenada Y
+*De las filas, sino nunca podrá 
+*chocarse
+*///////////////////////////////
     MOVE.W  COWBOY_POS_X, D1
     SUB.W   #COWBOY_RADIO, D1
-    SUB.W   #CAC_X0, D1             ;D1 = borde izquierdo
+    SUB.W   #CAC_X0, D1 ;D1 = borde izquierdo
     MOVE.W  COWBOY_POS_X, D2
     ADD.W   #COWBOY_RADIO-1, D2
-    SUB.W   #CAC_X0, D2             ;D2 = borde derecho (inclusive)
+    SUB.W   #CAC_X0, D2 ;D2 = borde derecho
     TST.W   D2
-    BMI     .FIN                    ;totalmente a la izquierda de la rejilla
+    BMI     .FIN ;izq
     CMP.W   #CAC_ANCHO_TOTAL, D1
-    BGE     .FIN                    ;totalmente a la derecha
+    BGE     .FIN ;derecha
     TST.W   D1
     BPL     .IZQ_OK
     CLR.W   D1
@@ -495,8 +535,8 @@ CAC_COLISION_JUGADOR:
 .DER_OK:
     ANDI.L  #$0000FFFF, D1
     ANDI.L  #$0000FFFF, D2
-    DIVU.W  #CACTUS_ANCHO, D1       ;D1.W = columna izquierda
-    DIVU.W  #CACTUS_ANCHO, D2       ;D2.W = columna derecha
+    DIVU.W  #CACTUS_ANCHO, D1 ;D1.W = columna izquierda
+    DIVU.W  #CACTUS_ANCHO, D2 ;D2.W = columna derecha
 
     MOVE.W  COWBOY_POS_Y, D3
     SUB.W   #COWBOY_RADIO, D3
@@ -510,16 +550,16 @@ CAC_COLISION_JUGADOR:
     BEQ     .SIG_FILA
     MOVE.W  FILA_Y(A0), D0
     CMP.W   D0, D4
-    BLE     .SIG_FILA               ;el cowboy acaba por encima de la fila
+    BLE     .SIG_FILA ;el cowboy acaba por encima de la fila
     ADD.W   #CACTUS_ALTO, D0
     CMP.W   D0, D3
-    BGE     .SIG_FILA               ;el cowboy empieza por debajo de la fila
+    BGE     .SIG_FILA ;el cowboy empieza por debajo de la fila
 
     LEA     FILA_CELDAS(A0), A1
     MOVE.W  D1, D6
 .COL:
     MOVE.B  0(A1,D6.W), D7
-    BEQ     .SIG_COL                ;celda vacia
+    BEQ     .SIG_COL ;celda vacia
     CMP.B   #CELDA_FLOR, D7
     BEQ     .FLOR
     MOVE.W  #STAMINA_RESTA_CACTUS, D0
@@ -529,9 +569,9 @@ CAC_COLISION_JUGADOR:
     MOVE.W  #STAMINA_SUMA_FLOR, D0
     BSR     SUMAR_STAMINA
 .CONSUMIR:
-    CLR.B   0(A1,D6.W)              ;la celda desaparece
+    CLR.B   0(A1,D6.W) ;la celda desaparece
     BSR     CAC_BORRAR_CELDA
-    BSR     COWBOY_DRAW             ;por si se traga al cobwoy
+    BSR     COWBOY_DRAW ;por si se traga al cobwoy
 .SIG_COL:
     ADDQ.W  #1, D6
     CMP.W   D2, D6
@@ -548,30 +588,30 @@ CAC_COLISION_JUGADOR:
 DIBUJAR_CACTUS:
 *Descripcion: Dibuja todas las celdas no vacias de las filas
 *activas.
-*Entrada: nada
-*Salida: nada
+*I: nada
+*O: nada
 *Registros modificados: nada
 *-----------------------------------------------------------
     MOVEM.L D0-D7/A0-A1, -(A7)
 
-    LEA     CAC_FILAS, A0
-    MOVE.W  #MAX_FILAS-1, D7
+    LEA     CAC_FILAS, A0 ;A0 apunta al inicio del array de la fila
+    MOVE.W  #MAX_FILAS-1, D7 ;Contador para el dbra
 .FILA:
-    TST.B   FILA_ACTIVA(A0)
-    BEQ     .SIG_FILA
-    LEA     FILA_CELDAS(A0), A1
+    TST.B   FILA_ACTIVA(A0) ;Si la fila está activa
+    BEQ     .SIG_FILA ;si no salta a la sig
+    LEA     FILA_CELDAS(A0), A1 ;A1 apunta al vector actual
     CLR.W   D6
 .COL:
-    MOVE.B  0(A1,D6.W), D0
+    MOVE.B  0(A1,D6.W), D0 ;Tipo de celda = D6
     BEQ     .SIG_COL
-    BSR     CAC_DIBUJAR_CELDA       ;Entradas de la subrutina:
+    BSR     CAC_DIBUJAR_CELDA  ;Entradas de la subrutina:
                                ;A0 = fila, D6.W = columna, D0.B = tipo
 .SIG_COL:
-    ADDQ.W  #1, D6
-    CMP.W   #CAC_COLS, D6
+    ADDQ.W  #1, D6 ;D6++ (SIG COL)
+    CMP.W   #CAC_COLS, D6 ;Si están todas para sino sigue
     BLT     .COL
 .SIG_FILA:
-    LEA     FILA_TAM(A0), A0
+    LEA     FILA_TAM(A0), A0 
     DBRA    D7, .FILA
 
     MOVEM.L (A7)+, D0-D7/A0-A1
@@ -586,41 +626,50 @@ CAC_DIBUJAR_CELDA:
 *-----------------------------------------------------------
     MOVEM.L D0-D7, -(A7)
 
-    MULU.W  #CACTUS_ANCHO, D6
-    ADD.W   #CAC_X0, D6             ;D6.W = X de la celda
-    MOVE.W  FILA_Y(A0), D7          ;D7.W = Y de la celda
+    MULU.W  #CACTUS_ANCHO, D6 ;COLUMNA * ANCHO
+    ADD.W   #CAC_X0, D6 ; D6 tiene X1
+    MOVE.W  FILA_Y(A0), D7 ;D7.W = Y1
 
+    ;Si es una flor va a dibujar la flor específica
     CMP.B   #CELDA_FLOR, D0
     BEQ     .FLOR
 
-    ;Dbuja una estela
+    ;Ponemos esto para que borre el dibujo del cactus
     MOVE.W  D6, D1
-    MOVE.W  D7, D2
+    MOVE.W  D7, D2                 
     SUB.W   #CAC_VEL, D2
-    MOVE.W  D6, D3
-    ADD.W   #CACTUS_ANCHO-1, D3
-    MOVE.W  D7, D4
-    SUBQ.W  #1, D4
-    MOVE.L  #COLOR_NEGRO, D5
-    BSR     CAC_RECT
-    ;Dibuja el catus (por ahora un rectangulo)
+    MOVE.W  D6, D3 
+    ADD.W   #CACTUS_ANCHO-1, D3 
+    MOVE.W  D7, D4 
+    SUBQ.W  #1, D4 
+    MOVE.L  #COLOR_NEGRO, D5 
+    BSR     CAC_RECT 
+    
+    ;Dibuja el catus (por ahora es un rectangulo)
     MOVE.W  D6, D1
-    ADD.W   #CAC_MARGEN, D1
-    MOVE.W  D7, D2
-    MOVE.W  D6, D3
-    ADD.W   #CACTUS_ANCHO-1-CAC_MARGEN, D3
-    MOVE.W  D7, D4
+    ADD.W   #CAC_MARGEN, D1 ;X1 final
+    MOVE.W  D7, D2 ;Y1
+    MOVE.W  D6, D3 ; D3 = parte izquierda de la celda
+    ADD.W   #CACTUS_ANCHO-1-CAC_MARGEN, D3 ;Le sumamos 
+    ;el ancho y el margen para tener X2
+    MOVE.W  D7, D4 
+    ;Le sumamos el alto para tener Y2
     ADD.W   #CACTUS_ALTO-1, D4
+    ;Color blanco
     MOVE.L  #$00FFFFFF, D5
+    ;Si está disponible dibuja
     CMP.B   #CELDA_DISP, D0
     BNE     .PINTAR
     MOVE.L  #$00FFFFFF, D5
 .PINTAR:
-    BSR     CAC_RECT
-  BRA     .FIN
+    ;Pinta 
+    BSR     CAC_RECT 
+    BRA     .FIN
 
 .FLOR:
     ;Borra la caja
+    
+    ;Logica igual que en el cactus normal
     MOVE.W  D6, D1
     MOVE.W  D7, D2
     SUB.W   #CAC_VEL, D2
@@ -630,25 +679,7 @@ CAC_DIBUJAR_CELDA:
     ADD.W   #CACTUS_ALTO-1, D4
     MOVE.L  #COLOR_NEGRO, D5
     BSR     DIBUJAR_RECTANGULO_RELLENO
-    ;Dibuja una elipse
-    MOVE.W  D6, D1
-    ADD.W   #CAC_FLOR_DX, D1
-    MOVE.W  D1, D3
-    ADD.W   #CAC_FLOR_LADO-1, D3
-    MOVE.W  D7, D2
-    ADD.W   #CAC_FLOR_DY, D2
-    CMP.W   #CAC_ZONA_Y1, D2
-    BLT     .FIN                    ;asoma por arriba
-    MOVE.W  D2, D4
-    ADD.W   #CAC_FLOR_LADO-1, D4
-    CMP.W   #CAC_ZONA_Y2, D4
-    BGT     .FIN 
-    ANDI.L  #$0000FFFF, D1          
-    ANDI.L  #$0000FFFF, D2
-    ANDI.L  #$0000FFFF, D3
-    ANDI.L  #$0000FFFF, D4
-    MOVE.L  #COLOR_BLANCO, D5
-    BSR     DIBUJAR_ELIPSE
+    
 
 .FIN:
     MOVEM.L (A7)+, D0-D7
@@ -659,21 +690,21 @@ CAC_DIBUJAR_CELDA:
 CAC_BORRAR_CELDA:
 *Descripcion: Borra la caja de una celda
 *La pinta de negro
-*Entrada: A0 = fila, D6.W = columna
-*Salida: nada
+*I: A0 = fila, D6.W = columna
+*O: nada
 *Registros modificados: nada
 *-----------------------------------------------------------
     MOVEM.L D1-D5, -(A7)
 
     MOVE.W  D6, D1
     MULU.W  #CACTUS_ANCHO, D1
-    ADD.W   #CAC_X0, D1             ;X1
+    ADD.W   #CAC_X0, D1 ;X1
     MOVE.W  D1, D3
-    ADD.W   #CACTUS_ANCHO-1, D3     ;X2
+    ADD.W   #CACTUS_ANCHO-1, D3 ;X2
     MOVE.W  FILA_Y(A0), D2
-    SUB.W   #CAC_VEL, D2            ;Y1
+    SUB.W   #CAC_VEL, D2 ;Y1
     MOVE.W  FILA_Y(A0), D4
-    ADD.W   #CACTUS_ALTO-1, D4      ;Y2
+    ADD.W   #CACTUS_ALTO-1, D4 ;Y2
     MOVE.L  #COLOR_NEGRO, D5
     BSR     DIBUJAR_RECTANGULO_RELLENO
 
@@ -683,8 +714,8 @@ CAC_BORRAR_CELDA:
 *-----------------------------------------------------------
 CAC_BORRAR_FILA:
 *Descripcion: Borra todas las celdas no vacias de una fila
-*Entrada: A0 = fila
-*Salida: Nada
+*I: A0 = fila
+*O: Nada
 *Registros modificados: nada
 *-----------------------------------------------------------
     MOVEM.L D6/A1, -(A7)
@@ -707,41 +738,48 @@ CAC_BORRAR_FILA:
     
 *-----------------------------------------------------------
 CAC_RECT:
+*Recorta un rectángulo a la zona permitida del cactus
+* y lo dibuja solo si está ahi dentro
+
+
+*I: D1.W = X1 D2.W = Y1 D3.W = X2 D4.W = Y2 D5.L = COLOR
+*O: nada
+*Reg modifiicados : nada
 *-----------------------------------------------------------
-    CMP.W   #CAC_ZONA_Y1, D4
-    BLT     .FIN              
-    CMP.W   #CAC_ZONA_Y2, D2
+    CMP.W   #CAC_ZONA_Y1, D4 ;Si Y2 está encima de la zona
+    BLT     .FIN ;no dibuja             
+    CMP.W   #CAC_ZONA_Y2, D2 ; Si Y1 está debajo
     BGT     .FIN            
-    CMP.W   #CAC_ZONA_X1, D3
+    CMP.W   #CAC_ZONA_X1, D3 ;...
     BLT     .FIN 
     CMP.W   #CAC_ZONA_X2, D1
     BGT     .FIN           
-    MOVEM.L D1-D4, -(A7)
+    MOVEM.L D1-D4, -(A7) ;guardamos las coords en la pila
     CMP.W   #CAC_ZONA_X1, D1
-    BGE     .X1_OK
+    BGE     .X1_OK ;si X1 >= la zona es válido
     MOVE.W  #CAC_ZONA_X1, D1
-.X1_OK:
+.X1_OK: ;comprueba X2
     CMP.W   #CAC_ZONA_X2, D3
     BLE     .X2_OK
     MOVE.W  #CAC_ZONA_X2, D3
-.X2_OK:
+.X2_OK: ;comprueba Y1
     CMP.W   #CAC_ZONA_Y1, D2
     BGE     .Y1_OK
     MOVE.W  #CAC_ZONA_Y1, D2
-.Y1_OK:
+.Y1_OK: ;COMPRUEBA Y2
     CMP.W   #CAC_ZONA_Y2, D4
     BLE     .Y2_OK
     MOVE.W  #CAC_ZONA_Y2, D4
-.Y2_OK:
+.Y2_OK: ;Si están todos bien dibuja el rectángulo
     BSR     DIBUJAR_RECTANGULO_RELLENO
     MOVEM.L (A7)+, D1-D4
 .FIN:
     RTS    
 *-----------------------------------------------------------
 RESTAR_STAMINA:
-*resta la stamina (SIN BAJAR DE 0)
-*Entrada: D0.W = Cuanto resta
-*Salida: (STAMINA_ACTUAL)
+*resta la stamina pero sin pasarse de 0
+*I: D0.W = Cuanto resta
+*O: (STAMINA_ACTUAL)
 *-----------------------------------------------------------
     MOVE.L  D1, -(A7)
     MOVE.W  STAMINA_ACTUAL, D1
@@ -754,16 +792,20 @@ RESTAR_STAMINA:
     RTS
 *-----------------------------------------------------------
 SUMAR_STAMINA:
-*Suma la stamina (SIN PASAR DE LA  MÁXIMA)
-*Entrada: D0.W = Cuanto suma
-*Salida: (STAMINA_ACTUAL)
+*Suma la stamina pero no se pasa de la máxima
+*I: D0.W = Cuanto suma
+*O: (STAMINA_ACTUAL)
 *-----------------------------------------------------------
-   MOVE.L  D1, -(A7)
-    MOVE.W  STAMINA_ACTUAL, D1
-    ADD.W   D0, D1
-    CMP.W   #STAMINA_MAX, D1
+    MOVE.L  D1, -(A7)
+
+    MOVE.W  STAMINA_ACTUAL, D1 ;D1 = STAMINA_ACTUAL
+    ADD.W   D0, D1 ;STAMINA_ACTUAL + CANTIDAD A SUMAR
+    CMP.W   #STAMINA_MAX, D1 ;SI ES MENOS QUE LA MÁXIMA
+                             ;LA MANDA A GUARDAR
     BLE     .GUARDAR
+    ;SI NO LO ES PONE LA MÁXIMA
     MOVE.W  #STAMINA_MAX, D1
+    ;LA GUARDA
 .GUARDAR:
     MOVE.W  D1, STAMINA_ACTUAL
     MOVE.L  (A7)+, D1
@@ -785,6 +827,50 @@ CAC_TEMP:           DS.W    1       ;cuenta atras hasta la siguiente fila
 CAC_FILAS_REST:     DS.W    1       ;filas que le quedan al patron actual
 CAC_PAT_ULTIMO:     DS.W    1       ;ultimo patron elegido
                     DS.W    0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

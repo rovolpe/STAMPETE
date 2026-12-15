@@ -12,9 +12,6 @@
 *Mostrará en pantalla en el juego la barra que irá bajando
 *por el tiempo
 
-*Tiene que tener subrutinas que hacen que baje mas rapido o que
-*sumen cierta cantidad para cuando se come una flor de cactus
-*o cuando se choca contra uno.
 *------------------------------------------------------------
 
 *------------------------------------------------------------
@@ -43,6 +40,23 @@ DIBUJAR_STAMINA:
 
     MOVEM.L D0-D6, -(A7)
     
+    
+*//////////////////////////////////////////
+*Lógica de las coordenadas:
+
+* Calcula la altura actual en D0
+* Le resta a esta la STAMINA_Y2 para saber
+* donde empieza la zona blanca
+
+*Mete D6 dentro del rango, .MIN y .MAX para
+*ver si se pasa del rango
+
+*Dibuja una zona negra arriba como un
+*rectángulo con las coordenadas de 
+*la barra y Y2 como D6
+
+*Dibuja la zona blanca 
+*//////////////////////////////////////////
     CLR.L D0 ;Calculamos la altura actual
     MOVE.W STAMINA_ACTUAL, D0 ;Tenemos en D0 la stamina actual
     MULU.W #STAMINA_ALTO_MAX, D0 ; D0*ALTOMAX
@@ -68,14 +82,14 @@ DIBUJAR_STAMINA:
     BLE .DIBUJAR_BLANCO
     
     
-    ;Dibujamos el rectángulo negro de arriba
+    ;Rectángulo negro
     MOVE.W  #STAMINA_X1, D1
     MOVE.W  #STAMINA_Y1, D2
     MOVE.W  #STAMINA_X2, D3
     MOVE.W  D6, D4
     MOVE.L  #$00000000, D5
     BSR     DIBUJAR_RECTANGULO_RELLENO
-    ;Dibujamos la parte blanca
+    ;Parte blanca
 .DIBUJAR_BLANCO:
     CMP.W   #STAMINA_Y2, D6
     BGE     .FIN
@@ -111,7 +125,7 @@ CONSUMIR_STAMINA:
     ;El delay puesto en 0
     MOVE.W #0, STAMINA_CONT_DELAY
     
-    ;Comprobación si es 0
+    ;ES 0?
     MOVE.W STAMINA_ACTUAL, D0
     CMP.W #0, D0
     BEQ .FIN
@@ -134,6 +148,7 @@ CONSUMIR_STAMINA:
 *Variables
 STAMINA_ACTUAL: DS.W 1
 STAMINA_CONT_DELAY:   DS.W 1
+
 
 
 
