@@ -647,7 +647,7 @@ CAC_DIBUJAR_CELDA:
     ANDI.L  #$0000FFFF, D2
     ANDI.L  #$0000FFFF, D3
     ANDI.L  #$0000FFFF, D4
-    MOVE.L  #COLOR_AMARILLO_FLOR, D5
+    MOVE.L  #COLOR_BLANCO, D5
     BSR     DIBUJAR_ELIPSE
 
 .FIN:
@@ -785,6 +785,7 @@ CAC_TEMP:           DS.W    1       ;cuenta atras hasta la siguiente fila
 CAC_FILAS_REST:     DS.W    1       ;filas que le quedan al patron actual
 CAC_PAT_ULTIMO:     DS.W    1       ;ultimo patron elegido
                     DS.W    0
+
 
 
 

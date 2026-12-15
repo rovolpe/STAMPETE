@@ -56,6 +56,9 @@ MAIN_LOOP:
 *FASE SINCRONIZACIÓN FPS
 *-----------------------------------------------------------
     BSR     ESPERAR_FPS
+*-----------------------------------------------------------
+
+
     BRA     MAIN_LOOP
 
 
@@ -94,6 +97,7 @@ MAIN_LOOP:
 
 
     END    START        ; last line of source
+
 
 
 

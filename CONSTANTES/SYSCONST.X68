@@ -60,8 +60,8 @@ T_ESPERAR           EQU 23
 
 
 T_POSICION_RATON    EQU 86
-;FPS TOTALES
-;por definir
+
+
 
 
 

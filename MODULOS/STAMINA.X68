@@ -43,7 +43,7 @@ DIBUJAR_STAMINA:
 
     MOVEM.L D0-D6, -(A7)
     
-    CLR.L D0
+    CLR.L D0 ;Calculamos la altura actual
     MOVE.W STAMINA_ACTUAL, D0 ;Tenemos en D0 la stamina actual
     MULU.W #STAMINA_ALTO_MAX, D0 ; D0*ALTOMAX
     DIVU.W #STAMINA_MAX, D0 ;D0 / STAMINA_MAX
@@ -67,12 +67,15 @@ DIBUJAR_STAMINA:
     CMP.W #STAMINA_Y1, D6 ;Miramos si hay altura
     BLE .DIBUJAR_BLANCO
     
+    
+    ;Dibujamos el rectángulo negro de arriba
     MOVE.W  #STAMINA_X1, D1
     MOVE.W  #STAMINA_Y1, D2
     MOVE.W  #STAMINA_X2, D3
     MOVE.W  D6, D4
     MOVE.L  #$00000000, D5
     BSR     DIBUJAR_RECTANGULO_RELLENO
+    ;Dibujamos la parte blanca
 .DIBUJAR_BLANCO:
     CMP.W   #STAMINA_Y2, D6
     BGE     .FIN
@@ -91,24 +94,29 @@ DIBUJAR_STAMINA:
 *------------------------------------------------------------
 CONSUMIR_STAMINA:
 *Descripción: Va reduciendo la stamina cada x fotogramas (la constante)
-*Entrada: nada
-*Salida:  nada
+*I: nada
+*O:  nada
 *Registros modificados: nada
 *------------------------------------------------------------
     MOVEM.L D0-D1, -(A7)
     ;Vamos a usar un delay para que baje mas lento
     ;Exactamente igual que con el movimiento del cowboy
     MOVE.W STAMINA_CONT_DELAY, D0
+    ;Delay++
     ADDQ.W #1, D0
+    ;Es igual al maximo? Si lo es lo guarda
     CMP.W #STAMINA_DELAY_MAX, D0
     BLT .GUARDAR_DELAY
     
+    ;El delay puesto en 0
     MOVE.W #0, STAMINA_CONT_DELAY
     
+    ;Comprobación si es 0
     MOVE.W STAMINA_ACTUAL, D0
     CMP.W #0, D0
     BEQ .FIN
     
+    ;Le restas 1 y lo pones en la stamina
     SUBQ.W #1, D0
     MOVE.W D0, STAMINA_ACTUAL
     BRA .FIN
@@ -126,6 +134,7 @@ CONSUMIR_STAMINA:
 *Variables
 STAMINA_ACTUAL: DS.W 1
 STAMINA_CONT_DELAY:   DS.W 1
+
 
 
 

@@ -6,11 +6,12 @@
 * Profesor: Antoni Burguera Burguera
 *-----------------------------------------------------------
 
-*-----------------------------------------------------------
-;GAME
-*-----------------------------------------------------------
 
+*-----------------------------------------------------------
 GAME_INIT:
+*Inicializa todo lo necesario para el juego y inicia con el
+*estado de menu para mostrar el menu principal del juego
+*-----------------------------------------------------------
         BSR INIT_SONIDOS
         BSR INIT_LEADERBOARD
         BSR CACTUS_CARGAR_PATRONES
@@ -21,7 +22,12 @@ GAME_INIT:
         MOVE.B #ESTADO_VAL_MENU, ESTADO_JUEGO
         RTS
 
+
+*-----------------------------------------------------------
 GAME_UPDATE:
+*Actualiza la lógica del juego mirando la máquina de estados
+*-----------------------------------------------------------
+
 
     MOVEM.L D0-D1, -(A7)
 
@@ -34,7 +40,7 @@ GAME_UPDATE:
     BEQ .LG_GM 
     
     CMP.B #ESTADO_VAL_LEADERBOARD, D0 ;Si es leaderboard lo mismo
-    BEQ .LG_LB ; 
+    BEQ .LG_LB  
     
     CMP.B   #ESTADO_VAL_DERROTA, D0 ;Mira si estás en el estado de derrota
     BEQ     .LG_DER
@@ -81,7 +87,7 @@ GAME_UPDATE:
 .LG_LB:
     BSR     TST_CLICK_SALIR
     BRA .FIN    
-
+    ;logica de la derrota
 .LG_DER:
     BSR     GESTIONAR_DERROTA
     
@@ -91,8 +97,10 @@ GAME_UPDATE:
 
 
 
-
+*-----------------------------------------------------------
 GAME_DRAW:
+;Dibuja todo el juego mirando también la máquina de estados
+*-----------------------------------------------------------
     MOVEM.L D0, -(A7)
     
     MOVE.B  ESTADO_JUEGO, D0
@@ -148,11 +156,12 @@ GAME_DRAW:
     
     
 *-----------------------------------------------------------    
-* VARIABLES DE ESTADO
+* var de estado
 *-----------------------------------------------------------
                  DS.W    0
 ESTADO_JUEGO:    DS.B    1
                  DS.W    0
+
 
 
 *~Font name~Courier New~

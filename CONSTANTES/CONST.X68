@@ -11,12 +11,17 @@
 *Contiene las constantes (coordenadas, colores...)
 *-----------------------------------------------------------
 ;CONSTANTES DEL COWBOY
-COWBOY_INIT_X        EQU 384 ;Puse eso por poner
-COWBOY_INIT_Y        EQU 436 ;lo mismo
+COWBOY_INIT_X        EQU 384 
+COWBOY_INIT_Y        EQU 436
+ 
 COWBOY_VELOCIDAD     EQU 15
-COWBOY_RADIO      EQU 15 ;Por ahora es un circulo
+COWBOY_RADIO         EQU 15 ;Como por ahora es un círculo lo
+                        ;trataremos así, más adelante borrar
 
 ;CONSTANTES DEL CACTUS
+
+;Faltan por añadir las del módulo de cactus que he hecho 
+;a parte por ahora
 MAX_CACTUS           EQU 4
 CACTUS_ANCHO         EQU 40
 CACTUS_ALTO          EQU 70
@@ -37,7 +42,7 @@ STAMINA_X2           EQU 780
 STAMINA_Y2           EQU 550
 STAMINA_ALTO_MAX     EQU (STAMINA_Y2-STAMINA_Y1)
 
-;CRONOMETRO
+;CRONÓMETRO
 CONTADOR_POS_X       EQU 20
 CONTADOR_POS_Y       EQU 50
 
@@ -56,28 +61,28 @@ BTN_LEADERBOARD_Y2   EQU 380
 ;COLORES
 COLOR_NEGRO             EQU $00000000
 COLOR_BLANCO            EQU $00FFFFFF
-COLOR_ROJO              EQU $000000FF
-COLOR_VERDE             EQU $0000FF00
-COLOR_AZUL              EQU $00FF0000
-COLOR_VERDE_CACTUS      EQU $00108020
-COLOR_AMARILLO_FLOR     EQU $0000D7FF
-COLOR_FONDO             EQU $0080C0FF
-COLOR_GRIS_MARCO        EQU $00808080
 
 
-;Me he inventado algunos pero habría que poner  
+ 
 ;uno por audio
 *EFECTOS DE SONIDO: IDS
 SND_PRUEBA      EQU 0 
      
-                         
+;Coordenadas hitbox cowboy                         
 COWBOY_X_MIN    EQU 95
 COWBOY_X_MAX    EQU 705
 COWBOY_Y_MIN    EQU 120
 COWBOY_Y_MAX    EQU 530
-                         
+
+
+
+
+;DELAYS                         
 COWBOY_DELAY_MAX    EQU 1 ;El cooldown para que se mueva el cowboy, lo añadi porque se movia demasiado rapido
 STAMINA_DELAY_MAX   EQU 2 ;LO MISMO PARA LA BARRA DE STAMINA
+
+
+
 
 
 

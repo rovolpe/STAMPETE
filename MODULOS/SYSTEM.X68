@@ -23,6 +23,13 @@
 * se pueda cambiar y se calcule basándote en los fps deseados.
 * por ahora están puestos en 30.
 
+*Habría que implementar una constante en SYSCONST de fps deseados
+*y basándonos en esta, aquí mismo podemos hacer una subrutina que
+*calcule con esos fps el cada cuanto tiempo ha de actualizarse
+*el programa para permitir eso
+* , y poner en el apartado de INIT_SYSTEM
+*que la interrupción se actualice cada esas centésimas de segundo.
+
 *DETENER_SONIDO:
 *TODO: Algo que pare un sonido dado su ID
 
@@ -872,6 +879,7 @@ MOUSE_Y:     DS.W    1
 SEED_ALEATORIA: DS.W 1
 MOUSE_CLICK: DS.B    1
              DS.W    0
+
 
 
 
