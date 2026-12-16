@@ -17,5 +17,5 @@ echo "ALEATORI: DC.W #" $((1 + $RANDOM % $MAX))
 while [ $i -lt $QTAT ]
 do
     ((i++))
-    echo "    DC.W #$((1 + $RANDOM % $MAX))"
+    echo "          DC.W #$((1 + $RANDOM % $MAX))"
 done
