@@ -2,27 +2,25 @@
 
 > Videojoc per Estructura II.
 
-
-```
-MODULOS/COWBOY.X68:;TODO: Por ahora borra una elipse pq eres una elipse
-MODULOS/COWBOY.X68:    ;TODO: QUE NO DIBUJE UNA ELIPSE QUE DIBUJE EL PERSONAJE
-MODULOS/COWBOY.X68:*TODO: TODA LA SUBRUTINA
-MODULOS/COWBOY.X68:;TODO: TODA LA SUBRUTINA
-MODULOS/DERROTA.X68:*TODO: Crear subrutina para no repetirnos (opcional)
-MODULOS/FUENTES.X68:*TODO: Rehacer pq no dibuja la cadena centrada, solo dibuja la
-MODULOS/MARCO.X68:*TODO: Cambiar a visualizador
-MODULOS/SYSTEM.X68:*TODO: Algo que pare un sonido dado su ID
-MODULOS/SYSTEM.X68:* TODO: Algo que pare un sonido dado su ID
-```
-
 ## Pendent: 
 
 > En ordre de prioritat
 
-- modificar menú amb la imatge i els botons.
-- marges del marc (afegir sprite i codi per carregar-la).
+- gamemplay
+    - habilitat de disparar.
+    - al detectar una bala el cactus amb flor es torna flor.
+    - en colisió amb la flor, pujar stamina (modificar subrutina de barra de stamina x capar).
+- sons (fer subrutina que pari un so i ficar els sons que volem).
+- arreglar escriure a leaderboard (falla escriure a fitxer?).
+- generar fons procedural (p. ex. herba que cau).
+- dibuixar
+    - crear mòdul per dibuixar sprites a partir d'array de bits
+    - modificar menú amb la imatge i els botons.
+    - dibuixar sprites del cowboy enlloc d elipse.
+    - marges del marc (afegir sprite i codi per carregar-la).
 - macro per calcular delay a partir de target FPSs.
-
+- script per passar d'imatge a bits
+- col·locar imatges a coordenades adequades.
 
 ### Possibles ampliacions
 
@@ -30,7 +28,8 @@ MODULOS/SYSTEM.X68:* TODO: Algo que pare un sonido dado su ID
 - sprite pastanaga com a stamina.
 - Crear subrutina per comprovació de click als botons.
 - Adaptar funció per centrar text xq realment centri text.
-
+- fer que els sons es parin per ID enlloc d'aturar-los a tots.
+- música?
 
 
 ## Script `generador_pseudoaleatori.sh`
