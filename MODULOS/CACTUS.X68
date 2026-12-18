@@ -678,7 +678,26 @@ CAC_DIBUJAR_CELDA:
     MOVE.W  D7, D4
     ADD.W   #CACTUS_ALTO-1, D4
     MOVE.L  #COLOR_NEGRO, D5
-    BSR     DIBUJAR_RECTANGULO_RELLENO
+    BSR     CAC_RECT
+    
+    MOVE.W  D6, D1
+    ADD.W   #CAC_FLOR_DX, D1
+    MOVE.W  D1, D3
+    ADD.W   #CAC_FLOR_LADO-1, D3
+    MOVE.W  D7, D2
+    ADD.W   #CAC_FLOR_DY, D2
+    CMP.W   #CAC_ZONA_Y1, D2
+    BLT     .FIN
+    MOVE.W  D2, D4
+    ADD.W   #CAC_FLOR_LADO-1, D4
+    CMP.W   #CAC_ZONA_Y2, D4
+    BGT     .FIN
+    ANDI.L  #$0000FFFF, D1
+    ANDI.L  #$0000FFFF, D2
+    ANDI.L  #$0000FFFF, D3
+    ANDI.L  #$0000FFFF, D4
+    MOVE.L  #COLOR_BLANCO, D5
+    BSR     DIBUJAR_ELIPSE
     
 
 .FIN:
@@ -706,14 +725,14 @@ CAC_BORRAR_CELDA:
     MOVE.W  FILA_Y(A0), D4
     ADD.W   #CACTUS_ALTO-1, D4 ;Y2
     MOVE.L  #COLOR_NEGRO, D5
-    BSR     DIBUJAR_RECTANGULO_RELLENO
+    BSR     CAC_RECT
 
     MOVEM.L (A7)+, D1-D5
     RTS
 
 *-----------------------------------------------------------
 CAC_BORRAR_FILA:
-*Descripcion: Borra todas las celdas no vacias de una fila
+*Descripcion: Borra todas las celdas no vacias de una fiLA
 *I: A0 = fila
 *O: Nada
 *Registros modificados: nada
@@ -774,7 +793,122 @@ CAC_RECT:
     BSR     DIBUJAR_RECTANGULO_RELLENO
     MOVEM.L (A7)+, D1-D4
 .FIN:
-    RTS    
+    RTS 
+
+
+*-----------------------------------------------------------
+CAC_BUSCAR_CELDA:
+*Mira si en el punto de la pantalla donde el jugador tiene el
+*raton tiene un cactus y si es disparable o no
+
+*I: D1.W = X D2.W = Y
+*O: D0.B = tipo de celda 
+*   D3.W = ranura de la fila
+*   D4.W = COLUMNA
+*Reg modificados: D0, D3, D4
+*-----------------------------------------------------------
+
+    MOVEM.L D1-D2/D5/A0-A1, -(A7)
+    
+    ;Comparamos las coordenadas de la zona del cactus
+    ;Si está fuera de la rejilla ya lo saltamos
+    ;directamente porque no está en ningun cactus
+    CLR.B D0
+    CMP.W #CAC_ZONA_Y1, D2
+    BLT .FIN
+    
+    CMP.W #CAC_ZONA_Y2, D2
+    BGT .FIN
+    
+    SUB.W #CAC_X0, D1
+    BMI .FIN ;IZQ
+    
+    CMP.W #CAC_ANCHO_TOTAL, D1
+    BGE .FIN ;;DERECHA
+    
+    ;buscamos la columna en la que está
+    ;Columna = cactus_ancho
+    
+    ANDI.L #$0000FFFF, D1 ;Nos quedamos con la parte baja
+    DIVU.W #CACTUS_ANCHO, D1
+    MOVE.W D1, D4 ;Columna = D4
+    
+    LEA CAC_FILAS, A0 ;A0 = CAC_FILAS
+    MOVE.W #MAX_FILAS-1, D5 ;Contador para el DBRA en d5
+    
+.FILA: 
+    TST.B FILA_ACTIVA(A0) ;Mira si está activa
+    BEQ .SIG
+    MOVE.W FILA_Y(A0), D1
+    CMP.W D1, D2
+    BLT .SIG ;Significaría que el ratón
+    ;está por encima de la fila
+    
+    ADD.W #CACTUS_ALTO, D1
+    CMP.W D1, D2
+    BGE .SIG ;aquí estaría por debajo
+    
+    
+    LEA FILA_CELDAS(A0), A1
+    MOVE.B 0(A1, D4.W), D1
+    CMP.B #CELDA_NORMAL, D1
+    BEQ .HAY
+    CMP.B #CELDA_DISP, D1
+    BNE .SIG ;seria vacia o con flor
+    
+.HAY:
+    MOVE.B D1, D0 ;tipo de celda
+    MOVE.W #MAX_FILAS-1, D3
+    SUB.W D5, D3 ;tenemos en D3 el numero de ranura
+    BRA .FIN
+    
+.SIG
+    LEA FILA_TAM(A0),A0
+    DBRA D5, .FILA
+.FIN:
+    MOVEM.L (A7)+, D1-D2/D5/A0-A1
+    RTS
+    
+    
+    
+    
+*-----------------------------------------------------------
+CAC_ELIMINAR_CELDA:
+*Quita un cactus, mira si es disparable y deja una flor
+*I: D3.W = ranura de la fila D4.W = Col
+*O: nada
+*-----------------------------------------------------------
+    MOVEM.L D0-D1/D6/A0-A1, -(A7)
+    MOVE.W D3, D1
+    MULU.W #FILA_TAM, D1 ;d1 tiene el indice de cada cactus
+    LEA CAC_FILAS, A0
+    ADDA.L D1, A0 ;CAC_FILA Con indice D1
+    
+    TST.B FILA_ACTIVA(A0)
+    BEQ .FIN ;Ya no está activa, se fue por abajo de la pantalla
+    
+    MOVE.W D4, D6
+    LEA FILA_CELDAS(A0), A1
+    MOVE.B 0(A1, D6.W), D0
+    BEQ .FIN ;Si es 0 la celda no existe (se borró pq pete la 
+    ;tocó)
+    
+    CMP.B #CELDA_FLOR, D0
+    BEQ .FIN
+    CLR.B 0(A1, D6.W) ;El cactus se borra
+    
+    BSR CAC_BORRAR_CELDA
+    CMP.B #CELDA_DISP, D0
+    BNE .REDIBUJAR ;por si se come a pete 
+    MOVE.B #CELDA_FLOR, 0(A1, D6.W) ;dejauna flor
+    
+.REDIBUJAR:
+    BSR COWBOY_DRAW
+    
+.FIN:
+    MOVEM.L (A7)+, D0-D1/D6/A0-A1
+    RTS
+   
 *-----------------------------------------------------------
 RESTAR_STAMINA:
 *resta la stamina pero sin pasarse de 0
@@ -821,12 +955,16 @@ CAC_FILAS:          DS.B    MAX_FILAS*FILA_TAM
 CAC_BUFFER:         DS.B    CAC_BUF_TAM
 CAC_PAT_TABLA:      DS.B    CAC_MAX_PATRONES*CAC_PAT_TAM
                     DS.W    0
-CAC_PTR_FILA:       DS.L    1       ;siguiente fila a crear del patron actual
+CAC_PTR_FILA:       DS.L    1 ;siguiente fila a crear del patron actual
 CAC_NUM_PATRONES:   DS.W    1
-CAC_TEMP:           DS.W    1       ;cuenta atras hasta la siguiente fila
-CAC_FILAS_REST:     DS.W    1       ;filas que le quedan al patron actual
-CAC_PAT_ULTIMO:     DS.W    1       ;ultimo patron elegido
+CAC_TEMP:           DS.W    1 ;cuenta atras hasta la siguiente fila
+CAC_FILAS_REST:     DS.W    1  
+CAC_PAT_ULTIMO:     DS.W    1 
                     DS.W    0
+
+
+
+
 
 
 

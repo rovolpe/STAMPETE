@@ -211,24 +211,236 @@ COWBOY_UPDATE:
     RTS
 *-----------------------------------------------------------
 BULLET_INIT:
+;Reinicia el disparo
 *-----------------------------------------------------------
-*TODO: TODA LA SUBRUTINA
-*Gestiona un cooldown (supongo)
-*Comprueba si hizo click y busca donde
-*Crea la bala
-RTS
+    CLR.W BULLET_TIMER
+    CLR.B BULLET_BORRAR
+    ;esto hace que si disparas al inicio del juego no cuente
+    ;asi no empiezas disparando
+    MOVE.B MOUSE_CLICK, BULLET_CLICK_PREV
+    ANDI.B #1, BULLET_CLICK_PREV
+    RTS
+
 
 *-----------------------------------------------------------
 BULLET_UPDATE:
+*Detecta un click nuevo sobre un cactus y lleva mira que efecto
+;hace
+
+*I: Nada pero coge (MOUSE_X), (MOUSE_Y), (MOUSE_CLICK) de
+*los tsts de click
 *-----------------------------------------------------------
-*Mover las balas a la coordenada clickada
-*Bucle que comprueba cuando borrarla (si choca o se va fuera
-* de la pantalla)
-*borrar la bala
+    MOVEM.L D0-D4, -(A7)
+    ;D1 es 1 en el fotograma que se pulsó
+    MOVE.B MOUSE_CLICK, D0
+    ANDI.B #1, D0
+    
+    MOVE.B BULLET_CLICK_PREV, D1 ;click anterior en D1
+    MOVE.B D0, BULLET_CLICK_PREV ;click actual = click anterior
+    ;ver si cambió
+    NOT.B D1 
+    AND.B D0, D1
+    
+    TST.W BULLET_TIMER
+    BNE .EN_CURSO ;Si el timer no es 0 ya hay un disparo ejecutandose
+    
+    
+    TST.B D1
+    BEQ .FIN ;no hizo click
+    
+    ;Dibujamos una circumferencia pero mirando que no se salga del juego
+    
+    ;X
+    MOVE.W MOUSE_X, D1
+    MOVE.W #CAC_ZONA_X1+BULLET_RADIO, D2
+    MOVE.W #CAC_ZONA_X2-BULLET_RADIO, D3
+    BSR BULLET_RECORT
+    MOVE.W D1, BULLET_X
+    ;y
+    MOVE.W  MOUSE_Y, D1
+    MOVE.W  #CAC_ZONA_Y1+BULLET_RADIO, D2
+    MOVE.W  #CAC_ZONA_Y2-BULLET_RADIO, D3
+    BSR     BULLET_RECORT
+    MOVE.W  D1, BULLET_Y
+    
+    MOVE.W #BULLET_DURATION, BULLET_TIMER
+    CLR.B BULLET_BORRAR
+    
+    MOVE.W  MOUSE_X, D1
+    MOVE.W  MOUSE_Y, D2
+    BSR     CAC_BUSCAR_CELDA ; D0 =tipo, D3 =ranura, D4 =col
+    TST.B   D0
+    BNE     .HAY_CELDA
+    MOVE.W  #$FFFF, BULLET_FILA
+    BRA     .FIN
+    
+.HAY_CELDA:
 
+    MOVE.W D3, BULLET_FILA
+    MOVE.W D4, BULLET_COL
+    BRA .FIN
+    
+.EN_CURSO:
+    ;Si esta en curos baja el timer
+    SUBQ.W #1, BULLET_TIMER
+    BNE .FIN
+    ;Si se ha acabado ya
+    CMP.W   #$FFFF, BULLET_FILA
+    BEQ     .SOLO_BORRAR
+    MOVE.W  BULLET_FILA, D3
+    MOVE.W  BULLET_COL, D4
+    BSR     CAC_ELIMINAR_CELDA  
+   
+.SOLO_BORRAR:
+    MOVE.B  #1, BULLET_BORRAR 
+.FIN:
+    MOVEM.L (A7)+, D0-D4
+    RTS
+    
+*-----------------------------------------------------------
+BULLET_RECORT:
+*Deja D1 entre D2 min y D3 max
 
-;TODO: TODA LA SUBRUTINA
+*-----------------------------------------------------------
+    CMP.W   D2, D1
+    BGE     .MAX
+    MOVE.W  D2, D1
+.MAX:
+    CMP.W   D3, D1
+    BLE     .FIN
+    MOVE.W  D3, D1
+.FIN:
+    RTS
+    
+    
+    
 
+*-----------------------------------------------------------
+BULLET_DRAW:
+*Dibuja la circumferencia mientras dure el temporizador
+* cuando sea 0 la borra
+
+*-----------------------------------------------------------
+    MOVEM.L D0-D5, -(A7)
+    CLR.B   D0 ;Mira D0 para saber si dibuja o borra
+    TST.W   BULLET_TIMER
+    BNE     .ACTIVA
+    TST.B   BULLET_BORRAR
+    BEQ     .FIN
+    CLR.B   BULLET_BORRAR
+    MOVE.B  #1, D0
+    BRA     .BORRAR
+.ACTIVA:
+    ; ARO DE FUERA
+    MOVE.L  #COLOR_BLANCO, D5
+    MOVE.W  #BULLET_RADIO, D0
+    BSR     .ELIPSE_RADIO
+
+    ; BORRAR INTERIOR
+    MOVE.L  #COLOR_NEGRO, D5
+    MOVE.W  #BULLET_RADIO-2, D0
+    BSR     .ELIPSE_RADIO
+
+    ; SEGUNDO ARO
+    MOVE.L  #COLOR_BLANCO, D5
+    MOVE.W  #BULLET_RADIO-5, D0
+    BSR     .ELIPSE_RADIO
+
+    ; BORRAR INTERIOR
+    MOVE.L  #COLOR_NEGRO, D5
+    MOVE.W  #BULLET_RADIO-7, D0
+    BSR     .ELIPSE_RADIO
+
+    ; ARO CENTRO
+    MOVE.L  #COLOR_BLANCO, D5
+    MOVE.W  #BULLET_RADIO-9, D0
+    BSR     .ELIPSE_RADIO
+
+    ; CENTRO NEGRO
+    MOVE.L  #COLOR_NEGRO, D5
+    MOVE.W  #BULLET_RADIO-10, D0
+    BSR     .ELIPSE_RADIO
+
+    ; PUNTITO DE EN MEDIO
+    MOVE.L  #COLOR_BLANCO, D5
+    MOVE.W  #2, D0
+    BSR     .ELIPSE_RADIO
+
+    ; CRUZ BLANCA
+    MOVE.L  #COLOR_BLANCO, D5
+    BSR     .CRUZ
+    BRA     .FIN
+
+.BORRAR:
+    ; Borra todo
+    MOVE.L  #COLOR_NEGRO, D5
+    MOVE.W  #BULLET_RADIO+4, D0
+    BSR     .ELIPSE_RADIO
+    BSR     .CRUZ
+
+.FIN:
+    MOVEM.L (A7)+, D0-D5
+    RTS
+
+; I: D0.W = radio, D5.L = color
+.ELIPSE_RADIO:
+    MOVE.W  BULLET_X, D1
+    SUB.W   D0, D1
+    MOVE.W  BULLET_Y, D2
+    SUB.W   D0, D2
+    MOVE.W  BULLET_X, D3
+    ADD.W   D0, D3
+    MOVE.W  BULLET_Y, D4
+    ADD.W   D0, D4
+    BSR     DIBUJAR_ELIPSE
+    RTS
+
+; I: D5.L = color
+.CRUZ:
+    ;IZQ
+    MOVE.W  BULLET_X, D1
+    SUB.W   #BULLET_RADIO+2, D1
+    MOVE.W  BULLET_Y, D2
+    SUBQ.W  #1, D2
+    MOVE.W  BULLET_X, D3
+    SUBQ.W  #5, D3
+    MOVE.W  BULLET_Y, D4
+    ADDQ.W  #1, D4
+    BSR     DIBUJAR_RECTANGULO_RELLENO
+
+    ;DER
+    MOVE.W  BULLET_X, D1
+    ADDQ.W  #5, D1
+    MOVE.W  BULLET_Y, D2
+    SUBQ.W  #1, D2
+    MOVE.W  BULLET_X, D3
+    ADD.W   #BULLET_RADIO+2, D3
+    MOVE.W  BULLET_Y, D4
+    ADDQ.W  #1, D4
+    BSR     DIBUJAR_RECTANGULO_RELLENO
+
+    ;ARRIBA
+    MOVE.W  BULLET_X, D1
+    SUBQ.W  #1, D1
+    MOVE.W  BULLET_Y, D2
+    SUB.W   #BULLET_RADIO+2, D2
+    MOVE.W  BULLET_X, D3
+    ADDQ.W  #1, D3
+    MOVE.W  BULLET_Y, D4
+    SUBQ.W  #5, D4
+    BSR     DIBUJAR_RECTANGULO_RELLENO
+
+    ;ABAJO
+    MOVE.W  BULLET_X, D1
+    SUBQ.W  #1, D1
+    MOVE.W  BULLET_Y, D2
+    ADDQ.W  #5, D2
+    MOVE.W  BULLET_X, D3
+    ADDQ.W  #1, D3
+    MOVE.W  BULLET_Y, D4
+    ADD.W   #BULLET_RADIO+2, D4
+    BSR     DIBUJAR_RECTANGULO_RELLENO
+    RTS
 *-----------------------------------------------------------
 *VARIABLES
 *-----------------------------------------------------------
@@ -239,6 +451,24 @@ COWBOY_POS_Y: DS.W 1
 COWBOY_PREV_X: DS.W 1
 COWBOY_PREV_Y: DS.W 1
 *coord de las balas
+
+BULLET_TIMER:       DS.W    1
+BULLET_X:           DS.W    1
+BULLET_Y:           DS.W    1
+BULLET_FILA:        DS.W    1
+BULLET_COL:         DS.W    1
+BULLET_BORRAR:      DS.B    1 
+BULLET_CLICK_PREV:  DS.B    1
+                    DS.W    0
+
+
+
+
+
+
+
+
+
 
 
 

@@ -85,11 +85,13 @@ MAIN_LOOP:
 
     INCLUDE "MODULOS/SONIDOS.X68"
     
+
     INCLUDE "MODULOS/COWBOY.X68"
+        INCLUDE "MODULOS/DERROTA.X68"
+
     
     INCLUDE "MODULOS/FUENTES.X68"
     
-    INCLUDE "MODULOS/DERROTA.X68"
 
     
     SIMHALT             ; halt simulator
@@ -97,6 +99,9 @@ MAIN_LOOP:
 
 
     END    START        ; last line of source
+
+
+
 
 
 

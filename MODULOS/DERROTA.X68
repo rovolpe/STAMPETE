@@ -33,7 +33,7 @@ ENTRAR_DERROTA:
 *!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 *NO SE CUAL PERO AQUÍ HAY UN ERROR YA QUE NO
 *ESCRIBE CASI NUNCA, SOLO EN UN CASO Y MAL
-*NO SE ISE S AQUI O EN REGISTRAR_PUNTUACION
+*NO SE SI ES AQUI O EN REGISTRAR_PUNTUACION
 *PERO HAY QUE MIRARLO
 *!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
@@ -163,6 +163,7 @@ DER_TXT_TITULO:     DC.B    'HAS PERDIDO',0
 DERROTA_DIBUJADA:   DS.B    1
 DERROTA_REGISTRADO: DS.B    1
                     DS.W    0
+
 
 
 

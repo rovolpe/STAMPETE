@@ -17,6 +17,7 @@ GAME_INIT:
         BSR CACTUS_CARGAR_PATRONES
         BSR CACTUS_INIT
         BSR COWBOY_INIT
+        BSR BULLET_INIT
         BSR INIT_CONTADOR
         BSR INIT_STAMINA
         MOVE.B #ESTADO_VAL_MENU, ESTADO_JUEGO
@@ -74,6 +75,7 @@ GAME_UPDATE:
     
     ;Actualizamos las coordenadas del jugador y los cactus
     BSR COWBOY_UPDATE
+    BSR BULLET_UPDATE
     BSR CACTUS_UPDATE
     
     
@@ -124,6 +126,7 @@ GAME_DRAW:
     BSR     DIBUJAR_CONTADOR
     BSR     DIBUJAR_MARCO
     BSR     DIBUJAR_CACTUS
+    BSR     BULLET_DRAW
     
     ;Dibuja el cowboy solo si se ha movido
     MOVE.W  COWBOY_POS_X, D0
@@ -161,6 +164,7 @@ GAME_DRAW:
                  DS.W    0
 ESTADO_JUEGO:    DS.B    1
                  DS.W    0
+
 
 
 

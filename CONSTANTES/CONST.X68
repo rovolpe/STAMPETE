@@ -17,6 +17,10 @@ COWBOY_INIT_Y        EQU 436
 COWBOY_VELOCIDAD     EQU 15
 COWBOY_RADIO         EQU 15 ;Como por ahora es un círculo lo
                         ;trataremos así, más adelante borrar
+                        
+;BALAS
+BULLET_DURATION EQU 8
+BULLET_RADIO EQU 12
 
 ;CONSTANTES DEL CACTUS
 
@@ -29,6 +33,10 @@ SPAWN_TIEMPO         EQU 120
 
 ESTADO_CACTUS_NORMAL EQU 0
 ESTADO_CACTUS_FLOR   EQU 1
+
+CAC_FLOR_LADO EQU 30
+CAC_FLOR_DX EQU (CACTUS_ANCHO-CAC_FLOR_LADO)/2
+CAC_FLOR_DY EQU (CACTUS_ALTO-CAC_FLOR_LADO)/2
 
 ;CONSTANTES DE LA BARRA DE STAMINA
 
@@ -110,7 +118,7 @@ CELDA_FLOR          EQU 3
 
 
 ;Movimiento y generacion
-CAC_VEL             EQU 4           ;numero de pixeles que baja cada fila por fotograma
+CAC_VEL             EQU 4 ;numero de pixeles que baja cada fila por fotograma
 
 ;Coordenadas de zonas
 CAC_ZONA_X1         EQU 80
@@ -123,25 +131,25 @@ CAC_X0              EQU CAC_ZONA_X1+((CAC_ZONA_X2-CAC_ZONA_X1+1)-CAC_COLS*CACTUS
 CAC_ANCHO_TOTAL     EQU CAC_COLS*CACTUS_ANCHO
 CAC_Y_INICIO        EQU CAC_ZONA_Y1-CACTUS_ALTO
 CAC_Y_FIN           EQU CAC_ZONA_Y2+1
-CAC_ESPACIO_FILAS   EQU 40          ;fotogramas entre filas de un patron
-.TO
+CAC_ESPACIO_FILAS   EQU 40 
+
 ;Dibujo
-CAC_MARGEN          EQU 2           ;margen entre cactus
-CAC_FLOR_LADO       EQU 30
-CAC_FLOR_DX         EQU (CACTUS_ANCHO-CAC_FLOR_LADO)/2
-CAC_FLOR_DY         EQU (CACTUS_ALTO-CAC_FLOR_LADO)/2
-CAC_COLOR_DISP      EQU $0060E060   
+CAC_MARGEN          EQU 2
+   
 
 ;Tamanos de tablas
-MAX_FILAS           EQU 8           ;filas simultaneas en pantalla
+MAX_FILAS           EQU 8
 CAC_MAX_PATRONES    EQU 8
-CAC_PAT_TAM         EQU 6           ;4 bytes puntero y 2 bytes n filas
-CAC_BUF_TAM         EQU 2048        ;bytes maximos que se leen del fichero
+CAC_PAT_TAM         EQU 6
+CAC_BUF_TAM         EQU 2048
 
-FILA_Y              EQU 0           ;.W  Y de la fila (con signo)
-FILA_ACTIVA         EQU 4           ;.B  0 = ranura libre
-FILA_CELDAS         EQU 6           ;CAC_COLS bytes, uno por celda
+FILA_Y              EQU 0
+FILA_ACTIVA         EQU 4
+FILA_CELDAS         EQU 6  
 FILA_TAM            EQU FILA_CELDAS+CAC_COLS
+
+
+
 
 
 

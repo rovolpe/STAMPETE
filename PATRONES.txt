@@ -3,35 +3,37 @@ Patrones de cactus. Cada fila mide 16 caracteres.
 
 Hay algunos ejemplos, aun no están todos
 
-NNNN....NNNN....
-.....NN......NN.
+DDDD....DDDD....
+.....DD......DD.
 
-.N.N.N.N.N.N.N.N
+.D.D.D.D.D.D.D.D
 
-NNN...B...NNN...
-
-
-.N.N.N.N.BBNN...
-
-.N.B...N.BB..N.N
-N.B.N.B.N.BN.B.N
-N.BN.BN.BN.BN.BN
+DDD...D...DDD...
 
 
-NB.NB.N.BNN.B.NB
+.D.D.D.D.DDDD...
 
-.N.N.N.N.N.N.N.N
-N.N.N.N.N.N.N.N.
+.D.D...D.DD..D.D
+D.D.D.D.D.DD.D.D
+D.DD.DD.DD.DD.DD
+
+
+DD.DD.D.DDD.D.DD
+
+.D.D.D.D.D.D.D.D
+D.D.D.D.D.D.D.D.
 ................
-.N.N.N.N.N.N.N.N
-N.N.N.N.N.N.N.N.
+.D.D.D.D.D.D.D.D
+D.D.D.D.D.D.D.D.
 
-...N...N...N...N
+...D...D...D...D
 
-NNNNNN..NNNNNNNN
-N..NNNNNNNNNNNNN
-NNNNNNNN..NNNNNN
-NNN.NNN.NNN.NNN.
+DDDDDD..DDDDDDDD
+D..DDDDDDDDDDDDD
+DDDDDDDD..DDDDDD
+DDD.DDD.DDD.DDD.
+
+DDDDDDDD..DDDDDD
 
 
 

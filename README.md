@@ -22,6 +22,8 @@
 - script per passar d'imatge a bits
 - col·locar imatges a coordenades adequades.
 
+- Crear móduls VARS i SISVARS on van les variables dels móduls generals
+
 ### Possibles ampliacions
 
 - animació d'inici (cutscene Pete).
