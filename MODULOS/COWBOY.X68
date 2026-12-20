@@ -28,6 +28,8 @@ COWBOY_INIT:
     MOVE.W  #COWBOY_INIT_X, COWBOY_PREV_X
     MOVE.W  #COWBOY_INIT_Y, COWBOY_PREV_Y
     
+    MOVE.B  #1, COWBOY_REDIBUJAR
+        
     RTS
 *-----------------------------------------------------------
 COWBOY_ERASE:
@@ -39,30 +41,43 @@ COWBOY_ERASE:
 *-----------------------------------------------------------
     MOVEM.L D1-D5, -(A7)
 
-
-;TODO: Por ahora borra una elipse pq eres una elipse
-;Cuando seas un personaje borrará rectangularmente 
-;toda la hitbox
-
-    ;X1 = X1 ANTERIOR - RADIO
-    ;X2 = X2 ANTERIOR + RADIO
-    ;Y1 = Y1 ANTERIOR - RADIO
-    ;Y2 =  Y2 ANTERIOR + RADIO
-    
-    ;DIBUJA EN NEGRO UNA ELIPSE
+    ;dibuja un rectangulo que borra las coords del cowboy
     MOVE.W  COWBOY_PREV_X, D1
-    SUB.W   #COWBOY_RADIO, D1
+
+    SUB.W   #16, D1
     MOVE.W  COWBOY_PREV_Y, D2
-    SUB.W   #COWBOY_RADIO, D2
+    SUB.W   #16, D2
     MOVE.W  COWBOY_PREV_X, D3
-    ADD.W   #COWBOY_RADIO, D3
+    ADD.W   #15, D3
     MOVE.W  COWBOY_PREV_Y, D4
-    ADD.W   #COWBOY_RADIO, D4
-    MOVE.L  #$00000000, D5  
-    BSR     DIBUJAR_ELIPSE
+    ADD.W   #15, D4
+    MOVE.L  #COLOR_NEGRO, D5
+    BSR     DIBUJAR_RECTANGULO_RELLENO
 
     MOVEM.L (A7)+, D1-D5
     RTS    
+    
+    
+    
+*-----------------------------------------------------------
+COWBOY_ANIMAR:
+*Descripción: Trata la animación, avanza fotogramas para ver
+* que dibujo usar
+*I: nada
+*O: nada
+*Registros modificados: nada
+*-----------------------------------------------------------
+
+    ADDQ.W  #1, COWBOY_ANIM_TIMER
+    CMP.W   #COWBOY_ANIM_DELAY, COWBOY_ANIM_TIMER
+    BLT     .FIN
+    CLR.W   COWBOY_ANIM_TIMER
+    ADDQ.W  #1, COWBOY_ANIM_FRAME
+    CMP.W   #3, COWBOY_ANIM_FRAME
+    BLT     .FIN
+    CLR.W   COWBOY_ANIM_FRAME
+.FIN:
+    RTS
 *-----------------------------------------------------------
 COWBOY_DRAW:
 *Descripción: Dibuja el cowboy en las coordenadas que hay en memoria
@@ -71,37 +86,37 @@ COWBOY_DRAW:
 *O: nada
 *Registros modificados: nada
 *-----------------------------------------------------------
-    MOVEM.L D1-D5, -(A7)
+    MOVEM.L D0-D4/A0, -(A7)
+
+    MOVE.W  COWBOY_ANIM_FRAME, D0
+    BEQ     .FRAME_0
+    CMP.W   #1, D0
+    BEQ     .FRAME_1
     
-    ;Para hacer un circulo con lo de la elipse hay que hacer
-    ;una elipse que esté contenida en las coordenads
-    ;de un cuadrado. Por ello
+.FRAME_2:
+    LEA     pete_caballo3, A0
+    BRA     .DIBUJAR
+
+.FRAME_1:
+    LEA     pete_caballo2, A0
+    BRA     .DIBUJAR
+
+.FRAME_0:
+    LEA     pete_caballo1, A0
     
-    ;X1 = POS_X - RADIO
-    ;Y1 = POS_Y - RADIO
+.DIBUJAR:
+    MOVE.W  COWBOY_POS_X, D1
+    SUB.W   #16, D1
+    MOVE.W  COWBOY_POS_Y, D2
+    SUB.W   #16, D2
+
+    MOVE.W  #2, D3
+    MOVE.W  #32, D4
+    BSR     DIBUJAR_SPRITE
     
-    ;X2 = POS_Y + RADIO
-    ;Y2 = POS_Y + RADIO
-    MOVE.W COWBOY_POS_X, D1
-    SUB.W #COWBOY_RADIO, D1
-   
-    MOVE.W COWBOY_POS_Y, D2
-    SUB.W #COWBOY_RADIO, D2
+  
     
-    MOVE.W COWBOY_POS_X, D3
-    ADD.W #COWBOY_RADIO, D3
-    
-    MOVE.W COWBOY_POS_Y, D4
-    ADD.W #COWBOY_RADIO, D4
-    
-    ;Dibuja elipse blanca
-    
-    
-    ;TODO: QUE NO DIBUJE UNA ELIPSE QUE DIBUJE EL PERSONAJE
-    MOVE.L #$00FFFFFF, D5
-    BSR DIBUJAR_ELIPSE
-    
-    MOVEM.L (A7)+, D1-D5
+    MOVEM.L (A7)+, D0-D4/A0
     RTS
 *-----------------------------------------------------------
 COWBOY_DET_MOV:
@@ -336,7 +351,7 @@ BULLET_DRAW:
     MOVE.W  #BULLET_RADIO, D0
     BSR     .ELIPSE_RADIO
 
-    ; BORRAR INTERIOR
+    ;BORRAR INTERIOR
     MOVE.L  #COLOR_NEGRO, D5
     MOVE.W  #BULLET_RADIO-2, D0
     BSR     .ELIPSE_RADIO
@@ -361,7 +376,7 @@ BULLET_DRAW:
     MOVE.W  #BULLET_RADIO-10, D0
     BSR     .ELIPSE_RADIO
 
-    ; PUNTITO DE EN MEDIO
+    ;PUNTITO DE EN MEDIO
     MOVE.L  #COLOR_BLANCO, D5
     MOVE.W  #2, D0
     BSR     .ELIPSE_RADIO
@@ -381,6 +396,7 @@ BULLET_DRAW:
 .FIN:
     MOVEM.L (A7)+, D0-D5
     RTS
+
 
 ; I: D0.W = radio, D5.L = color
 .ELIPSE_RADIO:
@@ -441,6 +457,7 @@ BULLET_DRAW:
     ADD.W   #BULLET_RADIO+2, D4
     BSR     DIBUJAR_RECTANGULO_RELLENO
     RTS
+
 *-----------------------------------------------------------
 *VARIABLES
 *-----------------------------------------------------------
@@ -460,6 +477,20 @@ BULLET_COL:         DS.W    1
 BULLET_BORRAR:      DS.B    1 
 BULLET_CLICK_PREV:  DS.B    1
                     DS.W    0
+
+
+*PARA LA ANIMACION DEL CABALLO
+
+COWBOY_ANIM_DELAY   EQU     5 ; Ajusta velocidad de animación
+
+COWBOY_ANIM_TIMER:  DS.W    1
+COWBOY_ANIM_FRAME:  DS.W    1
+
+COWBOY_REDIBUJAR:   DS.B    1 ;FLAG DE REDIBUJADO
+                    DS.W    0
+
+
+
 
 
 

@@ -29,6 +29,7 @@ START:
     BSR     INIT_SYSTEM
     BSR     GAME_INIT
 
+   
 *-----------------------------------------------------------
 *BUCLE PRINCIPAL
 *-----------------------------------------------------------
@@ -87,18 +88,22 @@ MAIN_LOOP:
     
 
     INCLUDE "MODULOS/COWBOY.X68"
-        INCLUDE "MODULOS/DERROTA.X68"
-
+        
+    INCLUDE "MODULOS/DERROTA.X68"
     
     INCLUDE "MODULOS/FUENTES.X68"
     
-
+    INCLUDE "SPRITES/JUGADOR.X68"
+    
+    INCLUDE "SPRITES/LOGICA_DIBUJADO.X68"
     
     SIMHALT             ; halt simulator
 
 
 
     END    START        ; last line of source
+
+
 
 
 

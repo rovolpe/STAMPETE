@@ -430,144 +430,8 @@ DIBUJAR_ELIPSE:
     RTS
     
     
-    
-
-*-----------------------------------------------------------
-CARGAR_SPRITE:
-*Descripción: Carga un sprite de un fichero .bin
-
-*I: A0.L = Nombre del fichero 
-*         A1.L = buffer del destino
-*         D3.W = Ancho pixeles
-*         D4.W = Alto
-*  
-*O: D0.W = Si está bien 0 si no error
-*REGISTROS MODIFICADOS: D0
-*-----------------------------------------------------------
-
-*!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-* NO LO HAREMOS ASÍ: NO USAR TODO: HACERLO PERO SIN LEER FICHEROS
-*!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
-    MOVEM.L D1-D2/A0-A1, -(A7)
-    
-    CLR.L D1 ;ABRIMOS EL ARCHIVO
-    BSR ABRIR_ARCHIVO
-    TST.W D0 ;SI D0 NO ES 0 ERROR
-    BNE .FIN
-    ;Aquí ponemos en D2 el tamaño del buffer del destino
-    MOVE.W D3, D2 ;metemos el valor de D3 (ANCHO)
-    MULU.W D4, D2 ;por D4 (ALTO)
-    
-    MOVEA.L A1, A0 ; Ponemos en A0 el buffer pq nuestro LEER_ARCHIVO
-    ;lo necesita ahi
-    
-    MOVE.L D1, -(A7) ;Ponemos D1, el ID, en la pila, para guardarlo
-    BSR LEER_ARCHIVO ;Leemos el archivo
-    MOVE.L (A7)+, D1 ;lo recuperamos
-    MOVE.W D0, -(A7) ;D0 tiene el estado de la lectura, lo metemos en la 
-    ;pila para poder más adelante usarlo para ver si se ha usado bien
-    
-    BSR CERRAR_ARCHIVO ;LO CERRAMOS
-    
-    MOVE.W (A7)+, D0 ; POP de d0 para poder usarlo para comparar si hubo error
-    
-    CMP.W #2, D0 ;Si es 2 es error de lectura
-    BGE .FIN
-    CLR.W D0
-    
-.FIN
-    MOVEM.L (A7)+, D1-D2/A0-A1
-    RTS
-    
-    
-*-----------------------------------------------------------
-DIBUJAR_SPRITE:
-*Descripción: Dado un sprite cargado lo dibuja. Nuestro juego es
-*Blanco y negro con ficheros .bin de valores binarios.
-*Por ello, simplemente lee el fichero y si es un 1 dibuja y si es un 
-*0 no dibuja.
-
-*I: A0.L = Sprite en memoria
-*         D1.W y D2.W = Coords X e Y iniciales
-*         D3.W = Ancho D4.W = Alto
-*         D5.L = Color (En principio solo lo usaremos en blanco pero bueno)
-*  
-*O: Nada
-*REGISTROS MODIFICADOS: Nada
-*-----------------------------------------------------------
-
-*!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-* NO LO HAREMOS ASÍ: NO USAR TODO: HACERLO PERO SIN LEER FICHEROS
-*!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
-    MOVEM.L D0-D7/A0, -(A7)
-
-    TST.W D3 ;Si el ancho o el alto es 0 ya no dibuja mas
-    BEQ .FIN
-
-    TST.W D4
-    BEQ .FIN
-
-    ;Ponemos en .L D1 y D2
-    EXT.L D1
-    EXT.L D2
-
-    MOVE.L D1, D6 ;Ponemos en D6 la coord X inicial
-    MOVE.L D2, D7 ;Ponemos en D7 la coord Y inicial
-    MOVE.L D5, D1 ;Color del lapiz
-
-    MOVE.B #T_PEN_COLOR, D0
-    TRAP #15
-    SUBQ.W #1, D4 ;Le restamos 1 a la fila
-
-.FILA:
-    CLR.L D5 ;D5 es la columna actual
-    
-.CARGAR_BYTE:
-    CMP.W D3, D5
-    BGE .SIG_FILA
-    
-    CLR.L D0
-    MOVE.B (A0)+, D0 ;byte
-    MOVEQ #7, D2 ;7 de contador de bits
-    
-.BIT_LOOP:
-    CMP.W D3, D5 ;Si el ancho no es multiplo de 8
-    BGE .SIG_FILA
-    
-    BTST D2,D0 
-    BEQ .SIG_BIT
-    
-    
-    MOVEM.W D0/D2, -(A7)
-    MOVE.L D6, D1
-    ADD.L D5, D1
-    MOVE.L D7, D2
-    MOVE.B #T_GRAF_PIXEL, D0
-    TRAP #15
-    MOVEM.W (A7)+, D0/D2
-    
-.SIG_BIT:
-    ADDQ.W #1, D5
-    SUBQ.W #1, D2
-    BGE .BIT_LOOP
-    
-    BRA .CARGAR_BYTE
-    
-.SIG_FILA:
-    ADDQ.L #1, D7
-    DBRA D4, .FILA
-    
-    MOVE.L #$00FFFFFF, D1
-    MOVE.B #T_PEN_COLOR, D0
-    TRAP #15
-    
-.FIN:
-    MOVEM.L (A7)+, D0-D7/A0
-    RTS
-
-
+   
+   
 *-----------------------------------------------------------
 CARGAR_SONIDO:
 *Descripción: Carga archivo .wav en la memoria y le da un ID
@@ -879,6 +743,7 @@ MOUSE_Y:     DS.W    1
 SEED_ALEATORIA: DS.W 1
 MOUSE_CLICK: DS.B    1
              DS.W    0
+
 
 
 

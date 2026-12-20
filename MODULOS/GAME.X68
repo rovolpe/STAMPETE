@@ -128,24 +128,30 @@ GAME_DRAW:
     BSR     DIBUJAR_CACTUS
     BSR     BULLET_DRAW
     
-    ;Dibuja el cowboy solo si se ha movido
+    ;Dibuja el cowboy solo si se ha movido o si lo taparon
     MOVE.W  COWBOY_POS_X, D0
     CMP.W   COWBOY_PREV_X, D0
-    BNE     .CAMBIO
+    BNE     .SE_MUEVE
     
     MOVE.W  COWBOY_POS_Y, D0
     CMP.W   COWBOY_PREV_Y, D0
+    BNE .SE_MUEVE
     
-    BEQ     .FIN
+    TST.B COWBOY_REDIBUJAR
+    BEQ .FIN_DIBUJO_CWB ;No habria que hacerlo
+    BRA .HACER_CAMBIO
     
-.CAMBIO:
+.SE_MUEVE:
+    BSR COWBOY_ANIMAR
+    
+.HACER_CAMBIO:
     BSR COWBOY_ERASE
     BSR COWBOY_DRAW
-    
+    CLR.B COWBOY_REDIBUJAR
     MOVE.W  COWBOY_POS_X, COWBOY_PREV_X
     MOVE.W  COWBOY_POS_Y, COWBOY_PREV_Y
+.FIN_DIBUJO_CWB:
     BRA .FIN    
-
 
 .DRW_LB:
     BSR     DIBUJAR_LEADERBOARD
@@ -164,6 +170,8 @@ GAME_DRAW:
                  DS.W    0
 ESTADO_JUEGO:    DS.B    1
                  DS.W    0
+
+
 
 
 

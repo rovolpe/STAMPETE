@@ -118,7 +118,7 @@ CAC_LEER_FICHERO:
     BGE     .CERRAR 
     CLR.B   (A2) ;Dejamos el byte en 0
     MOVEA.L A2, A0 ;Lo pasamos a A0
-    MOVE.L  #1, D2  D0 = 1 (Para LEER_ARCHIVO que le dice que lee solo 1B)
+    MOVE.L  #1, D2  ;D0 = 1 (Para LEER_ARCHIVO que le dice que lee solo 1B)
     BSR     LEER_ARCHIVO            ;D0.W = estado, D2.L = bytes leidos
     CMP.W   #2, D0 ; Si D0 == 2 error
     BGE     .CERRAR ;dejamos de leer
@@ -516,10 +516,10 @@ CAC_COLISION_JUGADOR:
 *chocarse
 *///////////////////////////////
     MOVE.W  COWBOY_POS_X, D1
-    SUB.W   #COWBOY_RADIO, D1
+    SUB.W   #7, D1
     SUB.W   #CAC_X0, D1 ;D1 = borde izquierdo
     MOVE.W  COWBOY_POS_X, D2
-    ADD.W   #COWBOY_RADIO-1, D2
+    ADD.W   #14, D2
     SUB.W   #CAC_X0, D2 ;D2 = borde derecho
     TST.W   D2
     BMI     .FIN ;izq
@@ -539,9 +539,9 @@ CAC_COLISION_JUGADOR:
     DIVU.W  #CACTUS_ANCHO, D2 ;D2.W = columna derecha
 
     MOVE.W  COWBOY_POS_Y, D3
-    SUB.W   #COWBOY_RADIO, D3
+    SUB.W   #15, D3
     MOVE.W  COWBOY_POS_Y, D4
-    ADD.W   #COWBOY_RADIO, D4
+    ADD.W   #15, D4
 
     LEA     CAC_FILAS, A0
     MOVE.W  #MAX_FILAS-1, D5
@@ -571,7 +571,7 @@ CAC_COLISION_JUGADOR:
 .CONSUMIR:
     CLR.B   0(A1,D6.W) ;la celda desaparece
     BSR     CAC_BORRAR_CELDA
-    BSR     COWBOY_DRAW ;por si se traga al cobwoy
+    MOVE.B #1, COWBOY_REDIBUJAR ;por si se traga al cobwoy
 .SIG_COL:
     ADDQ.W  #1, D6
     CMP.W   D2, D6
@@ -862,8 +862,8 @@ CAC_BUSCAR_CELDA:
     SUB.W D5, D3 ;tenemos en D3 el numero de ranura
     BRA .FIN
     
-.SIG
-    LEA FILA_TAM(A0),A0
+.SIG:
+    LEA FILA_TAM(A0), A0
     DBRA D5, .FILA
 .FIN:
     MOVEM.L (A7)+, D1-D2/D5/A0-A1
@@ -878,10 +878,16 @@ CAC_ELIMINAR_CELDA:
 *I: D3.W = ranura de la fila D4.W = Col
 *O: nada
 *-----------------------------------------------------------
-    MOVEM.L D0-D1/D6/A0-A1, -(A7)
+    MOVEM.L D0-D3/D6/A0-A1, -(A7)
     MOVE.W D3, D1
     MULU.W #FILA_TAM, D1 ;d1 tiene el indice de cada cactus
     LEA CAC_FILAS, A0
+    
+    CMP.W   #MAX_FILAS, D3
+    BHS     .FIN
+    CMP.W   #CAC_COLS, D4
+    BHS     .FIN
+    
     ADDA.L D1, A0 ;CAC_FILA Con indice D1
     
     TST.B FILA_ACTIVA(A0)
@@ -903,10 +909,10 @@ CAC_ELIMINAR_CELDA:
     MOVE.B #CELDA_FLOR, 0(A1, D6.W) ;dejauna flor
     
 .REDIBUJAR:
-    BSR COWBOY_DRAW
+    MOVE.B #1, COWBOY_REDIBUJAR
     
 .FIN:
-    MOVEM.L (A7)+, D0-D1/D6/A0-A1
+    MOVEM.L (A7)+, D0-D3/D6/A0-A1
     RTS
    
 *-----------------------------------------------------------
@@ -961,6 +967,9 @@ CAC_TEMP:           DS.W    1 ;cuenta atras hasta la siguiente fila
 CAC_FILAS_REST:     DS.W    1  
 CAC_PAT_ULTIMO:     DS.W    1 
                     DS.W    0
+
+
+
 
 
 
