@@ -19,6 +19,8 @@
 
     INCLUDE "CONSTANTES/CONST.X68"
     INCLUDE "CONSTANTES/SYSCONST.X68"
+    INCLUDE "CONSTANTES/VIEWPORT.X68"
+
 
 
 START:
@@ -86,13 +88,12 @@ MAIN_LOOP:
 
     INCLUDE "MODULOS/SONIDOS.X68"
     
-
     INCLUDE "MODULOS/COWBOY.X68"
         
     INCLUDE "MODULOS/DERROTA.X68"
     
     INCLUDE "MODULOS/FUENTES.X68"
-        
+                
     INCLUDE "SPRITES/LOGICA_DIBUJADO.X68"
     
     
@@ -121,6 +122,7 @@ MAIN_LOOP:
 
 
     END    START        ; last line of source
+
 
 
 
