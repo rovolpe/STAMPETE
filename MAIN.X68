@@ -92,16 +92,38 @@ MAIN_LOOP:
     INCLUDE "MODULOS/DERROTA.X68"
     
     INCLUDE "MODULOS/FUENTES.X68"
-    
-    INCLUDE "SPRITES/JUGADOR.X68"
-    
+        
     INCLUDE "SPRITES/LOGICA_DIBUJADO.X68"
     
+    
+    ;MODULOS CON LOS SPRITES CARGADOS
+        
+      
+    INCLUDE "SPRITES/MIRA.X68"
+
+
+    INCLUDE "SPRITES/MENUGFX.X68"
+
+
+    INCLUDE "SPRITES/CACTUSGFX.X68"
+
+
+    INCLUDE "SPRITES/BOTONES.X68"
+
+
+    INCLUDE "SPRITES/BORDES.X68"
+
+
+    INCLUDE "SPRITES/PETE.X68"
+
     SIMHALT             ; halt simulator
 
 
 
     END    START        ; last line of source
+
+
+
 
 
 
