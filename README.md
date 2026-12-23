@@ -12,7 +12,7 @@
 - generar fons procedural (p. ex. herba que cau). ARNAU
 - macro per calcular delay a partir de target FPSs. JAUME
 - col·locar imatges a coordenades adequades.
-    -Pastanaga => Lógica nova
+    -Pastanaga => Lógica nova MATIAS
     -Balas => Lógica borrado JAUME
         Borra una, otra, cuando son 6 aumenta cooldown para el siguiente 
         disparo, pone audio de recarga y al acabar el cooldown vuelve

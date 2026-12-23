@@ -74,6 +74,14 @@ INIT_SYSTEM:
 * active para ejecutarse
 */////////////////////////////////
 
+
+
+*Activamos excepciones (Explicado el trap mas adelante)
+    MOVE.L  #T_HW_EXC, D0
+    MOVE.B  #5, D1
+    TRAP    #15
+    
+    
     ;configurar el timer
     MOVE.L  #ISR_TIMER, $78 ;Metemos el vector de interrupción
     CLR.B   FLAG_FRAMES ;limpiamos el flag de sincronizar
@@ -765,6 +773,7 @@ SEED_ALEATORIA: DS.W 1
 ULTIMO_COLOR    DS.L 1
 MOUSE_CLICK: DS.B    1
              DS.W    0
+
 
 
 
