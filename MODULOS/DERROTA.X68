@@ -13,11 +13,7 @@
 *-----------------------------------------------------------
 
 
-;Coordenadas botón salir de la pantalla de derrota
-BTN_VLV_MENU_X1     EQU     (PANTALLA_ANCHO/2)-80
-BTN_VLV_MENU_Y1     EQU     PANTALLA_ALTO-100
-BTN_VLV_MENU_X2     EQU     (PANTALLA_ANCHO/2)+80
-BTN_VLV_MENU_Y2     EQU     PANTALLA_ALTO-60
+
 
 *-----------------------------------------------------------
 ENTRAR_DERROTA:
@@ -28,14 +24,6 @@ ENTRAR_DERROTA:
 *Registros modificados: ninguno
 *-----------------------------------------------------------
 
-
-
-*!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-*NO SE CUAL PERO AQUÍ HAY UN ERROR YA QUE NO
-*ESCRIBE CASI NUNCA, SOLO EN UN CASO Y MAL
-*NO SE SI ES AQUI O EN REGISTRAR_PUNTUACION
-*PERO HAY QUE MIRARLO
-*!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
     MOVEM.L D1-D2/A0, -(A7)
 
@@ -83,13 +71,16 @@ DIBUJAR_DERROTA:
     MOVE.W  #140, D2                ;Y
     BSR     LB_DIBUJAR_CADENA
 
-    ;Boton de volver al menu que por ahora es un rectángulo
-    MOVE.W  #BTN_VLV_MENU_X1, D1
-    MOVE.W  #BTN_VLV_MENU_Y1, D2
-    MOVE.W  #BTN_VLV_MENU_X2, D3
-    MOVE.W  #BTN_VLV_MENU_Y2, D4
-    MOVE.L  #$00FFFFFF, D5  ;Color
-    BSR     DIBUJAR_RECTANGULO_RELLENO
+    ;Boton de volver al menu
+    
+    MOVEM.L  D1-D4/A0, -(A7) 
+    LEA BotonVolver, A0
+    MOVE.W #BTN_VLV_MENU_X1, D1
+    MOVE.W #BTN_VLV_MENU_Y1, D2
+    MOVE.W #14, D3
+    MOVE.W #72, D4
+    BSR DIBUJAR_SPRITE
+    MOVEM.L  (A7)+, D1-D4/A0
 
     MOVE.B  #1, DERROTA_DIBUJADA
     MOVEM.L (A7)+, D0-D5/A0
@@ -163,6 +154,8 @@ DER_TXT_TITULO:     DC.B    'HAS PERDIDO',0
 DERROTA_DIBUJADA:   DS.B    1
 DERROTA_REGISTRADO: DS.B    1
                     DS.W    0
+
+
 
 
 

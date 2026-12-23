@@ -8,29 +8,33 @@
 
 - gamemplay
 
-- sons (fer subrutina que pari un so i ficar els sons que volem).
-- generar fons procedural (p. ex. herba que cau).
-- dibuixar
-    - crear mòdul per dibuixar sprites a partir d'array de bits
-    - modificar menú amb la imatge i els botons.
-    - crear subrutines de dibuix 3x3 i 4x4
-- macro per calcular delay a partir de target FPSs.
+- sons (fer subrutina que pari un so i ficar els sons que volem). JAUME
+- generar fons procedural (p. ex. herba que cau). ARNAU
+- macro per calcular delay a partir de target FPSs. JAUME
 - col·locar imatges a coordenades adequades.
+    -Pastanaga => Lógica nova
+    -Balas => Lógica borrado JAUME
+        Borra una, otra, cuando son 6 aumenta cooldown para el siguiente 
+        disparo, pone audio de recarga y al acabar el cooldown vuelve
+        a dibujar las 6
+    -Bufalos y animación MATIAS
+    -Caballito JAUME
+    -Pete => Revisar animación MATIAS
+    -Animación derrota MATIAS 
+    -Mira JAUME
+    -Cactus => Todos los dibujos y modificar hitbox MATIAS
 
-- Crear móduls VARS i SISVARS on van les variables dels móduls generals
--Crear modul viewport amb constants de coordenades de sprites
+    -Imatge inici tutorial MATIAS (dibuix JAUME)
 
--Logica de recarga (simple)
+    -Mirar error ISR que hace que no ejecute en algunos ordenadores MATIAS
 
-### Possibles ampliacions
+-Col·locar linies verticals a MARCO MATIAS
 
-- animació d'inici (cutscene Pete).
-- sprite pastanaga com a stamina.
-- Crear subrutina per comprovació de click als botons.
-- Adaptar funció per centrar text xq realment centri text.
-- fer que els sons es parin per ID enlloc d'aturar-los a tots.
-- música?
+-Usar lista numeros aleatorios ARNAU
 
+
+-Lista de quien ha hecho cada cosa
+-Memoria
 
 ## Script `generador_pseudoaleatori.sh`
 

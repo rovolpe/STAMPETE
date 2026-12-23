@@ -355,12 +355,20 @@ DIBUJAR_LEADERBOARD:
     
 .DIB_BOTON:
     ;dibujar el boton de salir
-    MOVE.W  #BTN_LB_SALIR_X1, D1
-    MOVE.W  #BTN_LB_SALIR_Y1, D2
-    MOVE.W  #BTN_LB_SALIR_X2, D3
-    MOVE.W  #BTN_LB_SALIR_Y2, D4
-    MOVE.L  #COLOR_BLANCO, D5
-    BSR     DIBUJAR_RECTANGULO_RELLENO
+*I: A0.L = Puntero a datos 
+*   D1.W =X superior izquierda D2.W =Y superior izquierda
+*   D3.W = Numero de words por fila
+*   D4.W = Alto
+
+    MOVEM.L  D1-D4/A0, -(A7) 
+    LEA BotonVolver, A0
+    MOVE.W #BTN_LB_SALIR_X1, D1
+    MOVE.W #BTN_LB_SALIR_Y1, D2
+    MOVE.W #14, D3
+    MOVE.W #72, D4
+    BSR DIBUJAR_SPRITE
+    MOVEM.L  (A7)+, D1-D4/A0
+    
 .FIN:
     ;Activamos flag de dibujado
     MOVE.B #1, LB_DIBUJADO
@@ -445,6 +453,9 @@ LB_DIBUJADO: DS.B 1 ;BOOLEAN DE SI ESTÁ DIBUJADO O NO
 LB_BUFFER:          DS.B    LB_TAM_BUFFER
 LB_NOMBRE_TMP:      DS.B    5
                     DS.W    0
+
+
+
 
 
 
