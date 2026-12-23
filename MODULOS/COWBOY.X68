@@ -291,9 +291,9 @@ BULLET_UPDATE:
     
 .HAY_CELDA:
 
-    MOVE.W D3, BULLET_FILA
-    MOVE.W D4, BULLET_COL
-    BRA .FIN
+    BSR     CAC_ELIMINAR_CELDA
+    MOVE.W  #$FFFF, BULLET_FILA
+    BRA     .FIN
     
 .EN_CURSO:
     ;Si esta en curos baja el timer
@@ -346,6 +346,7 @@ BULLET_DRAW:
     MOVE.B  #1, D0
     BRA     .BORRAR
 .ACTIVA:
+     MOVE.B  #1, COWBOY_REDIBUJAR
     ; ARO DE FUERA
     MOVE.L  #COLOR_BLANCO, D5
     MOVE.W  #BULLET_RADIO, D0
@@ -387,6 +388,7 @@ BULLET_DRAW:
     BRA     .FIN
 
 .BORRAR:
+    MOVE.B  #1, COWBOY_REDIBUJAR
     ; Borra todo
     MOVE.L  #COLOR_NEGRO, D5
     MOVE.W  #BULLET_RADIO+4, D0
@@ -488,6 +490,8 @@ COWBOY_ANIM_FRAME:  DS.W    1
 
 COWBOY_REDIBUJAR:   DS.B    1 ;FLAG DE REDIBUJADO
                     DS.W    0
+
+
 
 
 

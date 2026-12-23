@@ -20,6 +20,8 @@ GAME_INIT:
         BSR BULLET_INIT
         BSR INIT_CONTADOR
         BSR INIT_STAMINA
+        
+        CLR.B   MENU_DIBUJADO
         MOVE.B #ESTADO_VAL_MENU, ESTADO_JUEGO
         RTS
 
@@ -170,6 +172,7 @@ GAME_DRAW:
                  DS.W    0
 ESTADO_JUEGO:    DS.B    1
                  DS.W    0
+
 
 
 

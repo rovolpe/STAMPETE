@@ -115,6 +115,14 @@ INIT_SYSTEM:
     MOVE.B  #T_GRAF_INIT, D0
     TRAP    #15
     
+    MOVE.L #$FFFFFFFF, ULTIMO_COLOR
+        
+   ;Esto mete en un buffer todo lo dibujado
+   ;para gastar menos
+    MOVE.B  #T_MODO_DIBUJO, D0
+    MOVE.B  #17, D1
+    TRAP    #15
+    
 */////////////////////////////////    
 *Cómo funciona el trap #15 instr 33
     
@@ -157,7 +165,21 @@ INIT_SYSTEM:
     RTS
 
 
+*-----------------------------------------------------------     
+REPINTAR_PANTALLA:
+*Descripción: Copia el buffer oculto en el que hay todo lo
+;que dibujamos en la pantalla
 
+*I: Nada
+*O: nada
+*REGISTROS MODIFICADOS: Nada
+*----------------------------------------------------------- 
+
+    MOVE.L  D0, -(A7)
+    MOVE.B  #T_REPINTAR, D0
+    TRAP    #15
+    MOVE.L  (A7)+, D0
+    RTS
 
 *-----------------------------------------------------------     
 ESPERAR_FPS:
@@ -322,6 +344,7 @@ LEER_RATON:
 */////////////////////////////////  
 
     MOVEM.L D0-D1, -(A7) ;Guardamos los registros en la pila 
+    MOVEQ #0, D1
     MOVE.B #T_LEER_RATON, D0
     TRAP #15
     ;EN D1 ESTÁN LAS COORDS
@@ -357,31 +380,25 @@ DIBUJAR_RECTANGULO_RELLENO:
 
     ;Definimos el color de relleno, para ello primero
     ;Guardamos d1 en la pila
-    MOVE.L D1, -(A7) 
-    MOVE.L D5, D1 ;Color boli blanco
-    MOVE.B #T_PEN_COLOR, D0
-    TRAP #15
     
-    MOVE.L D5, D1 ;Lo mismo pero con color de relleno
-    MOVE.B #T_FILL_COLOR, D0
-    TRAP #15
-    
-    MOVE.L (A7)+, D1
-    MOVE.L D5, D5
-    MOVE.B #T_GRAF_RECT, D0 ;Lo dibujamos con esos colores
-    TRAP #15
-    
-    
-    ;Por si acaso, ponemos que los colores se reestablezcan
-    ;a blanco para el futuro
+    ;Si es el mismo ya no lo mira para ahorrarnos traps
+    ;Hay que definirlo pq puede ser blanco o negro 
+    ;para borrar o dibujar
+    CMP.L   ULTIMO_COLOR, D5
+    BEQ     .MCLR ;Mismo Color (el 68K ns pq me marcaba como
+    ;label too long a una label con 6 caracteres()
+    MOVE.L  D5, ULTIMO_COLOR
 
-    MOVE.L  #$00FFFFFF,D1
-    MOVE.B  #T_PEN_COLOR,D0
+    MOVE.L  D1, -(A7)
+    MOVE.L  D5, D1
+    MOVE.B  #T_PEN_COLOR, D0
     TRAP    #15
-
-
-    MOVE.L  #$00FFFFFF,D1 
-    MOVE.B  #T_FILL_COLOR,D0
+    MOVE.L  D5, D1
+    MOVE.B  #T_FILL_COLOR, D0
+    TRAP    #15
+    MOVE.L  (A7)+, D1
+.MCLR:
+    MOVE.B  #T_GRAF_RECT, D0
     TRAP    #15
     
     MOVEM.L (A7)+, D0-D5 ;Los restauramos
@@ -425,6 +442,8 @@ DIBUJAR_ELIPSE:
     MOVE.L  #$00FFFFFF,D1 
     MOVE.B  #T_FILL_COLOR,D0
     TRAP    #15
+    
+    MOVE.L  #$00FFFFFF, ULTIMO_COLOR
     
     MOVEM.L (A7)+, D0-D5 ;Los restauramos
     RTS
@@ -688,6 +707,8 @@ BORRAR_PANTALLA:
     MOVE.B #T_GRAF_LIMPIAR, D0
     MOVE.W #$FF00, D1
     TRAP #15
+    CLR.B   MENU_DIBUJADO
+    CLR.B   MARCO_DIBUJADO
     MOVEM.L (A7)+, D0-D1
     RTS
 *-----------------------------------------------------------
@@ -741,8 +762,17 @@ EDGE_WASD:   DS.B    1
 MOUSE_X:     DS.W    1
 MOUSE_Y:     DS.W    1
 SEED_ALEATORIA: DS.W 1
+ULTIMO_COLOR    DS.L 1
 MOUSE_CLICK: DS.B    1
              DS.W    0
+
+
+
+
+
+
+
+
 
 
 

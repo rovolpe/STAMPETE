@@ -27,6 +27,25 @@ Bala6Y  EQU 450
 *------------------------------------------------------
 
 
+
+
+*------------------------------------------------------
+*-MENU
+
+
+MenuX  EQU 0
+MenuY  EQU 0
+
+BTN_JUGAR_X1         EQU 30
+BTN_JUGAR_Y1         EQU 205
+BTN_JUGAR_X2         EQU 340
+BTN_JUGAR_Y2         EQU 300
+
+BTN_LEADERBOARD_X1   EQU 30
+BTN_LEADERBOARD_Y1   EQU 205
+BTN_LEADERBOARD_X2   EQU 340
+BTN_LEADERBOARD_Y2   EQU 400
+
 *~Font name~Courier New~
 *~Font size~10~
 *~Tab type~1~

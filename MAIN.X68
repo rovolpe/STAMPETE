@@ -53,6 +53,7 @@ MAIN_LOOP:
 *FASE DIBUJO
 *-----------------------------------------------------------
     BSR     GAME_DRAW
+    BSR     REPINTAR_PANTALLA
     
     
 *-----------------------------------------------------------
@@ -122,6 +123,8 @@ MAIN_LOOP:
 
 
     END    START        ; last line of source
+
+
 
 
 

@@ -34,14 +34,18 @@ DIBUJAR_MARCO:
 *O: nada
 *Registros modificados: nada
 *-----------------------------------------------------------
-    MOVEM.L D1-D5, -(A7)
+
+    TST.B MARCO_DIBUJADO
+    BNE .SALIR
+    MOVEM.L D1-D5/A0, -(A7)
     ;DIBUJAMOS LAS BALAS
         LEA     Bala, A0  
         MOVE.W  #Bala1X,D1
         MOVE.W  #Bala1Y,D2
         MOVE.W  #1,D3
         MOVE.W  #16,D4
-        BSR     DIBUJAR_SPRITE
+        MOVE.W  #3, D5
+        BSR     DIBUJAR_SPRITE_ESCALA
         
         
         LEA     Bala, A0  
@@ -49,7 +53,8 @@ DIBUJAR_MARCO:
         MOVE.W  #Bala2Y,D2
         MOVE.W  #1,D3
         MOVE.W  #16,D4
-        BSR     DIBUJAR_SPRITE
+        MOVE.W  #3, D5
+        BSR     DIBUJAR_SPRITE_ESCALA
 
 
         LEA     Bala, A0  
@@ -57,14 +62,16 @@ DIBUJAR_MARCO:
         MOVE.W  #Bala3Y,D2
         MOVE.W  #1,D3
         MOVE.W  #16,D4
-        BSR     DIBUJAR_SPRITE
+        MOVE.W  #3, D5
+        BSR     DIBUJAR_SPRITE_ESCALA
         
         LEA     Bala, A0  
         MOVE.W  #Bala4X,D1
         MOVE.W  #Bala4Y,D2
         MOVE.W  #1,D3
         MOVE.W  #16,D4
-        BSR     DIBUJAR_SPRITE
+        MOVE.W  #3, D5
+        BSR     DIBUJAR_SPRITE_ESCALA
         
         
         LEA     Bala, A0  
@@ -72,17 +79,32 @@ DIBUJAR_MARCO:
         MOVE.W  #Bala5Y,D2
         MOVE.W  #1,D3
         MOVE.W  #16,D4
-        BSR     DIBUJAR_SPRITE
+        MOVE.W  #3, D5
+        BSR     DIBUJAR_SPRITE_ESCALA
         
         LEA     Bala, A0  
         MOVE.W  #Bala6X,D1
         MOVE.W  #Bala6Y,D2
         MOVE.W  #1,D3
         MOVE.W  #16,D4
-        BSR     DIBUJAR_SPRITE
+        MOVE.W  #3, D5
+        BSR     DIBUJAR_SPRITE_ESCALA
 
-    MOVEM.L (A7)+, D1-D5
+
+    MOVE.B #1, MARCO_DIBUJADO
+
+    MOVEM.L (A7)+, D1-D5/A0
+.SALIR:
     RTS
+
+
+
+                DS.W    0
+MARCO_DIBUJADO: DS.B    1
+                DS.W    0  
+
+
+
 
 
 

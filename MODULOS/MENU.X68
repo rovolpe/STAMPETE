@@ -27,10 +27,7 @@
 MOSTRAR_MENU:
 *Muestra el menu
 
-
-*TODO: Por ahora dibuja los rectángulos. 
-*Más adelante mostrará la imagen del menu y 
-*las imagenes de los botones en las coordenadas
+*Muestra la imagen del inicio del juego
 
 *I: nada
 *O: nada
@@ -38,31 +35,26 @@ MOSTRAR_MENU:
 *-----------------------------------------------------------
 
     ;El estado del juego pasa a ser 0 (eldel menu)
-    MOVE.B #0, ESTADO_JUEGO
+    MOVE.B #ESTADO_VAL_MENU, ESTADO_JUEGO
     
+    ;Esto para evitar que vaya a un bucle infinito
+    TST.B   MENU_DIBUJADO
+    BNE     .FIN
     
-    MOVEM.L D0-D5, -(A7)
+    MOVEM.L D0-D4, -(A7)
     
-    ;Dibujamos un rectángulo de botón de jugar
-    MOVE.W #BTN_JUGAR_X1, D1
-    MOVE.W #BTN_JUGAR_Y1, D2
-    MOVE.W #BTN_JUGAR_X2, D3
-    MOVE.W #BTN_JUGAR_Y2, D4
-    ;Color blanco
-    MOVE.L #$00FFFFFF, D5
+    LEA MenuStampete, A0
+    MOVE.W #MenuX, D1
+    MOVE.W #MenuY, D2
+    MOVE.W #50, D3
+    MOVE.W #600, D4 
     
-    BSR DIBUJAR_RECTANGULO_RELLENO
+    BSR DIBUJAR_SPRITE
     
-    ;Dibujamos un rectángulo de boton de leaderboard
-    MOVE.W #BTN_LEADERBOARD_X1, D1
-    MOVE.W #BTN_LEADERBOARD_Y1, D2
-    MOVE.W #BTN_LEADERBOARD_X2, D3
-    MOVE.W #BTN_LEADERBOARD_Y2, D4
-    MOVE.L #$00FFFFFF, D5
+    MOVE.B  #1, MENU_DIBUJADO
     
-    BSR DIBUJAR_RECTANGULO_RELLENO
-    
-    MOVEM.L (A7)+, D0-D5
+    MOVEM.L (A7)+, D0-D4
+    .FIN:
     RTS
 
 *-----------------------------------------------------------
@@ -109,9 +101,13 @@ PROCESAR_MENU:
 .ACCION_JUGAR:
 
     BSR     BORRAR_PANTALLA
+    BSR     REPINTAR_PANTALLA
     BSR     PEDIR_NOMBRE
     BSR     INIT_STAMINA
     BSR     INIT_CONTADOR
+    BSR     CACTUS_INIT
+    BSR     COWBOY_INIT
+    BSR     BULLET_INIT
     CLR.B   DERROTA_REGISTRADO
     CLR.B   DERROTA_DIBUJADA
     MOVE.B  #ESTADO_VAL_JUEGO, ESTADO_JUEGO
@@ -325,6 +321,7 @@ PEDIR_NOMBRE:
     LEA MENSAJE_INTRO, A0
     MOVE.W #180, D0 ;Ponemos la coord y como 180
     BSR MOSTRAR_TEXTO_CENTRADO
+     BSR REPINTAR_PANTALLA ;Repintamos
     
     MOVE.W #300, TEXTO_CURSOR_X
     MOVE.W #240, TEXTO_CURSOR_Y
@@ -362,6 +359,7 @@ PEDIR_NOMBRE:
                            ;el varor D1 ascii.
                                  
     BSR DIBUJAR_LETRA
+     BSR REPINTAR_PANTALLA 
     
     ADDQ.W #1, LETRA_CONT ; LETRA_CONT++
     CMP.W #4, LETRA_CONT ;Si es el cuarto ya termina (va a la parte
@@ -393,6 +391,14 @@ PEDIR_NOMBRE:
 *VARIABLES
 JUGADOR_NOMBRE: DS.B 4 ;4 LETRAS DE NOMBRE ASI RETRO
 LETRA_CONT:     DS.W 1 ;CONTADOR DE LETRAS INTRODUCIDAS
+
+
+MENU_DIBUJADO:  DS.B    1
+                DS.W    0
+
+
+
+
 
 
 

@@ -584,8 +584,21 @@ CAC_COLISION_JUGADOR:
 .FIN:
     MOVEM.L (A7)+, D0-D7/A0-A1
     RTS
-*-----------------------------------------------------------
+*-----------------------------------------------------------      
 DIBUJAR_CACTUS:
+*Inicio de dibujo cactus, mira si borra o dibuja
+*I; Nada
+*O: nada
+* reg modificados: nada
+*-----------------------------------------------------------
+    MOVE.B  #0, CAC_PASADA  ;0 es borrar
+    BSR     DIBUJAR_CACTUS_PASADO
+    MOVE.B  #1, CAC_PASADA  ;1 es pintar
+    BSR     DIBUJAR_CACTUS_PASADO
+    RTS
+
+*-----------------------------------------------------------
+DIBUJAR_CACTUS_PASADO:
 *Descripcion: Dibuja todas las celdas no vacias de las filas
 *activas.
 *I: nada
@@ -966,7 +979,12 @@ CAC_NUM_PATRONES:   DS.W    1
 CAC_TEMP:           DS.W    1 ;cuenta atras hasta la siguiente fila
 CAC_FILAS_REST:     DS.W    1  
 CAC_PAT_ULTIMO:     DS.W    1 
+
+CAC_PASADA:         DS.B    1
                     DS.W    0
+
+
+
 
 
 

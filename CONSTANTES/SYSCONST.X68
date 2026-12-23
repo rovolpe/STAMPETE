@@ -45,6 +45,8 @@ T_GRAF_RECT         EQU 87
 T_PEN_COLOR         EQU 80
 T_FILL_COLOR        EQU 81
 
+T_GRAF_LINEA        EQU 84
+
 T_CREAR_ARCHIVO     EQU 52
 T_ABRIR_ARCHIVO     EQU 51
 T_CERRAR_ARCHIVO    EQU 56
@@ -60,6 +62,15 @@ T_ESPERAR           EQU 23
 
 
 T_POSICION_RATON    EQU 86
+
+
+;Modo dibujo para que el dibujado
+;vaya mejor
+
+T_MODO_DIBUJO       EQU 92
+T_REPINTAR          EQU 94
+
+
 
 
 
