@@ -83,11 +83,7 @@ LB_POS_X    EQU 120
 LB_POS_Y    EQU 80
 LB_FIL_ALTO EQU 36
 
-;Coords boton salir menu
-BTN_LB_SALIR_X1     EQU     620
-BTN_LB_SALIR_Y1     EQU     540
-BTN_LB_SALIR_X2     EQU     780
-BTN_LB_SALIR_Y2     EQU     575
+
 
 ;DELAYS                         
 COWBOY_DELAY_MAX    EQU 1 ;El cooldown para que se mueva el cowboy, lo añadi porque se movia demasiado rapido
@@ -136,6 +132,7 @@ FILA_Y              EQU 0
 FILA_ACTIVA         EQU 4
 FILA_CELDAS         EQU 6  
 FILA_TAM            EQU FILA_CELDAS+CAC_COLS
+
 
 
 
