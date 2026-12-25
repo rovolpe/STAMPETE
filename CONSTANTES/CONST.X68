@@ -27,8 +27,6 @@ BULLET_RADIO EQU 12
 ;Faltan por añadir las del módulo de cactus que he hecho 
 ;a parte por ahora
 MAX_CACTUS           EQU 4
-CACTUS_ANCHO         EQU 40
-CACTUS_ALTO          EQU 70
 SPAWN_TIEMPO         EQU 120
 
 ESTADO_CACTUS_NORMAL EQU 0
@@ -50,9 +48,7 @@ STAMINA_X2           EQU 780
 STAMINA_Y2           EQU 550
 STAMINA_ALTO_MAX     EQU (STAMINA_Y2-STAMINA_Y1)
 
-;CRONÓMETRO
-CONTADOR_POS_X       EQU 20
-CONTADOR_POS_Y       EQU 50
+
 
 
 ;COLORES
@@ -65,11 +61,7 @@ COLOR_BLANCO            EQU $00FFFFFF
 *EFECTOS DE SONIDO: IDS
 SND_PRUEBA      EQU 0 
      
-;Coordenadas hitbox cowboy                         
-COWBOY_X_MIN    EQU 95
-COWBOY_X_MAX    EQU 705
-COWBOY_Y_MIN    EQU 120
-COWBOY_Y_MAX    EQU 530
+
 
 
 
@@ -105,11 +97,7 @@ CELDA_FLOR          EQU 3
 ;Movimiento y generacion
 CAC_VEL             EQU 4 ;numero de pixeles que baja cada fila por fotograma
 
-;Coordenadas de zonas
-CAC_ZONA_X1         EQU 80
-CAC_ZONA_X2         EQU 719
-CAC_ZONA_Y1         EQU 105
-CAC_ZONA_Y2         EQU 545
+
 
 CAC_COLS            EQU 16
 CAC_X0              EQU CAC_ZONA_X1+((CAC_ZONA_X2-CAC_ZONA_X1+1)-CAC_COLS*CACTUS_ANCHO)/2
@@ -132,6 +120,21 @@ FILA_Y              EQU 0
 FILA_ACTIVA         EQU 4
 FILA_CELDAS         EQU 6  
 FILA_TAM            EQU FILA_CELDAS+CAC_COLS
+
+COWBOY_X_MIN    EQU LINEA_VERTICAL1_MARCO+GROSOR_LINEA_VERTICAL_MARCO+1+16
+COWBOY_X_MAX    EQU LINEA_VERTICAL2_MARCO-GROSOR_LINEA_VERTICAL_MARCO-1-15
+COWBOY_Y_MIN    EQU 120
+COWBOY_Y_MAX    EQU 500
+
+
+
+
+
+;tiempo de los bufalos
+BUFALO_FOTOGRAMAS  EQU 33
+
+
+
 
 
 

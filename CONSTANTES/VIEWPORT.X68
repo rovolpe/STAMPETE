@@ -7,22 +7,22 @@
 
 *------------------------------------------------------
 *-BALAS
-Bala1X  EQU 13
+Bala1X  EQU 18
 Bala1Y  EQU 120
 
-Bala2X  EQU 13
+Bala2X  EQU 18
 Bala2Y  EQU 186
 
-Bala3X  EQU 13
+Bala3X  EQU 18
 Bala3Y  EQU 252
 
-Bala4X  EQU 13
+Bala4X  EQU 18
 Bala4Y  EQU 318
 
-Bala5X  EQU 13
+Bala5X  EQU 18
 Bala5Y  EQU 384
 
-Bala6X  EQU 13
+Bala6X  EQU 18
 Bala6Y  EQU 450
 *------------------------------------------------------
 
@@ -61,21 +61,47 @@ BTN_VLV_MENU_Y2     EQU     (PANTALLA_ALTO/2)-36
 
 ;Coords bufalos
 
-BUFALOX             EQU 92
-BUFALOY             EQU 502
-
+BUFALOX             EQU 81
+BUFALOY             EQU 500
+BUFALO_ANCHO        EQU 616
+BUFALO_ALTO         EQU 100
 
 ;Coords pastanaga
 
-PASTANAGA_X         EQU 722
+PASTANAGA_X         EQU 718
 PASTANAGA_Y         EQU 120
 
 ;Coords caballito
 
-CABALLO_X           EQU 718
+CABALLO_X           EQU 710
 CABALLO_Y           EQU 380
 
 ;Coords lineas verticales borde = y1 92 y2 708
+
+LINEA_VERTICAL1_MARCO EQU 77
+LINEA_VERTICAL2_MARCO EQU 700
+
+GROSOR_LINEA_VERTICAL_MARCO EQU 3
+;CRONÓMETRO
+CONTADOR_POS_X       EQU 703
+CONTADOR_POS_Y       EQU 10
+
+
+CACTUS_ANCHO        EQU 38 
+
+CACTUS_ALTO         EQU 70
+
+CAC_ZONA_X1         EQU LINEA_VERTICAL1_MARCO+GROSOR_LINEA_VERTICAL_MARCO+1
+CAC_ZONA_X2         EQU LINEA_VERTICAL2_MARCO-GROSOR_LINEA_VERTICAL_MARCO-1
+CAC_ZONA_Y1         EQU 0
+CAC_ZONA_Y2         EQU 502
+
+
+
+
+
+
+
 
 
 

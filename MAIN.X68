@@ -17,9 +17,9 @@
 * MÓDULOS DE CONSTANTES
 *-----------------------------------------------------------
 
-    INCLUDE "CONSTANTES/CONST.X68"
     INCLUDE "CONSTANTES/SYSCONST.X68"
     INCLUDE "CONSTANTES/VIEWPORT.X68"
+    INCLUDE "CONSTANTES/CONST.X68"
 
 
 
@@ -123,6 +123,7 @@ MAIN_LOOP:
 
 
     END    START        ; last line of source
+
 
 
 

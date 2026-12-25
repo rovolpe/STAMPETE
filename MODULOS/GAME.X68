@@ -127,6 +127,7 @@ GAME_DRAW:
     BSR     DIBUJAR_STAMINA
     BSR     DIBUJAR_CONTADOR
     BSR     DIBUJAR_MARCO
+    BSR     ANIMAR_BUFALOS
     BSR     DIBUJAR_CACTUS
     BSR     BULLET_DRAW
     
@@ -172,6 +173,7 @@ GAME_DRAW:
                  DS.W    0
 ESTADO_JUEGO:    DS.B    1
                  DS.W    0
+
 
 
 

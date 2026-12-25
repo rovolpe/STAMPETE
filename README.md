@@ -12,7 +12,6 @@
 - generar fons procedural (p. ex. herba que cau). ARNAU
 - macro per calcular delay a partir de target FPSs. JAUME
 - col·locar imatges a coordenades adequades.
-    -Pastanaga => Lógica nova MATIAS
     -Balas => Lógica borrado JAUME
         Borra una, otra, cuando son 6 aumenta cooldown para el siguiente 
         disparo, pone audio de recarga y al acabar el cooldown vuelve
@@ -26,9 +25,9 @@
 
     -Imatge inici tutorial MATIAS (dibuix JAUME)
 
-    -Mirar error ISR que hace que no ejecute en algunos ordenadores MATIAS
 
--Col·locar linies verticals a MARCO MATIAS
+-Crear patrones custom en el .txt MATIAS
+-Optimitzar tota la visualització d'imatges MATIAS 
 
 -Usar lista numeros aleatorios ARNAU
 

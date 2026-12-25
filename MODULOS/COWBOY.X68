@@ -44,11 +44,11 @@ COWBOY_ERASE:
     ;dibuja un rectangulo que borra las coords del cowboy
     MOVE.W  COWBOY_PREV_X, D1
 
-    SUB.W   #16, D1
+    SUB.W   #8, D1
     MOVE.W  COWBOY_PREV_Y, D2
     SUB.W   #16, D2
     MOVE.W  COWBOY_PREV_X, D3
-    ADD.W   #15, D3
+    ADD.W   #7, D3
     MOVE.W  COWBOY_PREV_Y, D4
     ADD.W   #15, D4
     MOVE.L  #COLOR_NEGRO, D5
@@ -176,35 +176,28 @@ COWBOY_UPDATE_COORDS:
         
         
         ;Colisiones con los bordes de la pantalla
-        ;DETECCIÓN CON LADOS DERECHO E IZQUIERDO
-
-        CMP.W #COWBOY_X_MAX, D0
-        BGT   .COL_X
-        CMP.W #COWBOY_X_MIN, D0
-        BLT .COL_X
-        BRA .GUARDAR_X
-
         
-        ;COLISIÓN X(En coord X no se moverá)
-.COL_X:
-        MOVE.W COWBOY_POS_X, D0
-        
+       
+    CMP.W   #COWBOY_X_MAX, D0
+    BLE     .X_NO_MAX
+    MOVE.W  #COWBOY_X_MAX, D0
+.X_NO_MAX:
+    CMP.W   #COWBOY_X_MIN, D0
+    BGE     .GUARDAR_X
+    MOVE.W  #COWBOY_X_MIN, D0
 .GUARDAR_X:
-        MOVE.W D0, COWBOY_POS_X
-        
-        ;MIRAMOS ARRIBA Y ABAJO
-        CMP.W #COWBOY_Y_MAX, D1
-        BGT .COL_Y
-        CMP.W #COWBOY_Y_MIN, D1
-        BLT   .COL_Y
-        BRA   .GUARDAR_Y
-        ;COLISIÓN Y
-.COL_Y:
-        MOVE.W COWBOY_POS_Y, D1
+    MOVE.W  D0, COWBOY_POS_X
+
+    CMP.W   #COWBOY_Y_MAX, D1
+    BLE     .Y_NO_MAX
+    MOVE.W  #COWBOY_Y_MAX, D1
+.Y_NO_MAX:
+    CMP.W   #COWBOY_Y_MIN, D1
+    BGE     .GUARDAR_Y
+    MOVE.W  #COWBOY_Y_MIN, D1
 .GUARDAR_Y:
-        MOVE.W D1, COWBOY_POS_Y
-        
-        RTS
+    MOVE.W  D1, COWBOY_POS_Y
+    RTS
         
 *-----------------------------------------------------------
 COWBOY_UPDATE:
@@ -490,6 +483,7 @@ COWBOY_ANIM_FRAME:  DS.W    1
 
 COWBOY_REDIBUJAR:   DS.B    1 ;FLAG DE REDIBUJADO
                     DS.W    0
+
 
 
 
