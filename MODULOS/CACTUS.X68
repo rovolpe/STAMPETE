@@ -456,7 +456,7 @@ CAC_CREAR_FILA:
 *O: D0.B = 1 si se creo, 0 si no habia ranura libre
 *Registros modificados: D0
 *-----------------------------------------------------------
-    MOVEM.L D1/A0-A1, -(A7)
+    MOVEM.L D1-D2/A0-A1, -(A7)
 
     LEA     CAC_FILAS, A0
     MOVE.W  #MAX_FILAS-1, D1 ;contador para el dbra
@@ -474,13 +474,24 @@ CAC_CREAR_FILA:
     MOVEA.L CAC_PTR_FILA, A1 ;A1 apunta a la fila de origen
     LEA     FILA_CELDAS(A0), A0 ; a0 apunta al principio de fila_celdas
     MOVE.W  #CAC_COLS-1, D1 ; contador para el dbra
+    
+    
 .COPIAR:
-    MOVE.B  (A1)+, (A0)+ ;copiamos 1B de celda de origen a destino
-    DBRA    D1, .COPIAR ;bucle
-    MOVE.B  #1, D0 ;d0 = 1 (lo devuelve si se ha creado bien)
+    MOVE.B (A1)+, (A0)+ 
+    DBRA D1, .COPIAR
+    
+    MOVE.W #CAC_COLS-1, D2 ;contador para el dbra
+    
+.SKINS:
+    MOVE.W #5, D1
+    BSR GENERAR_ALEATORIO
+    MOVE.B D1, (A0)+
+    DBRA D2, .SKINS
+
+    MOVE.B #1, D0
 
 .FIN:
-    MOVEM.L (A7)+, D1/A0-A1
+    MOVEM.L (A7)+, D1-D2/A0-A1
     RTS
 
 *-----------------------------------------------------------
@@ -637,52 +648,19 @@ CAC_DIBUJAR_CELDA:
 *Salida: nada
 *Registros modificados: nada
 *-----------------------------------------------------------
-    MOVEM.L D0-D7, -(A7)
+    MOVEM.L D0-D7/A1, -(A7)
 
-    MULU.W  #CACTUS_ANCHO, D6 ;COLUMNA * ANCHO
-    ADD.W   #CAC_X0, D6 ; D6 tiene X1
-    MOVE.W  FILA_Y(A0), D7 ;D7.W = Y1
+    MOVE.W  D6, D3 ;Ponemos la columna en D3
+    MULU.W  #CACTUS_ANCHO, D6
+    ADD.W   #CAC_X0, D6  
+    MOVE.W  FILA_Y(A0), D7 
+    ;Tenemos X1 Y1 en D6 Y D7
 
-    ;Si es una flor va a dibujar la flor específica
-    CMP.B   #CELDA_FLOR, D0
-    BEQ     .FLOR
-
-    ;Ponemos esto para que borre el dibujo del cactus
-    MOVE.W  D6, D1
-    MOVE.W  D7, D2                 
-    SUB.W   #CAC_VEL, D2
-    MOVE.W  D6, D3 
-    ADD.W   #CACTUS_ANCHO-1, D3 
-    MOVE.W  D7, D4 
-    SUBQ.W  #1, D4 
-    MOVE.L  #COLOR_NEGRO, D5 
-    BSR     CAC_RECT 
-    
-    ;Dibuja el catus (por ahora es un rectangulo)
-    MOVE.W  D6, D1
-    ADD.W   #CAC_MARGEN, D1 ;X1 final
-    MOVE.W  D7, D2 ;Y1
-    MOVE.W  D6, D3 ; D3 = parte izquierda de la celda
-    ADD.W   #CACTUS_ANCHO-1-CAC_MARGEN, D3 ;Le sumamos 
-    ;el ancho y el margen para tener X2
-    MOVE.W  D7, D4 
-    ;Le sumamos el alto para tener Y2
-    ADD.W   #CACTUS_ALTO-1, D4
-    ;Color blanco
-    MOVE.L  #$00FFFFFF, D5
-    ;Si está disponible dibuja
-    CMP.B   #CELDA_DISP, D0
+    TST.B   CAC_PASADA
     BNE     .PINTAR
-    MOVE.L  #$00FFFFFF, D5
-.PINTAR:
-    ;Pinta 
-    BSR     CAC_RECT 
-    BRA     .FIN
 
-.FLOR:
-    ;Borra la caja
-    
-    ;Logica igual que en el cactus normal
+.BORRAR:
+    ;Dibujamos rectangulo negro
     MOVE.W  D6, D1
     MOVE.W  D7, D2
     SUB.W   #CAC_VEL, D2
@@ -692,31 +670,89 @@ CAC_DIBUJAR_CELDA:
     ADD.W   #CACTUS_ALTO-1, D4
     MOVE.L  #COLOR_NEGRO, D5
     BSR     CAC_RECT
+    BRA     .FIN
+    ;Usamos la tabla que tenemos para elegir
+    ;Que skin usar
+
+.PINTAR:
+    LEA     FILA_SKINS(A0), A1
+    MOVEQ   #0, D1
+    MOVE.B  0(A1,D3.W), D1 ;En D1 tenemo la skin
     
+    
+    ;Si la celda es de flor dibuja la flor
+    CMP.B   #CELDA_FLOR, D0
+    BEQ     .ES_FLOR
+
+
+    MULU.W  #12, D1
+    CMP.B   #CELDA_DISP, D0
+    BNE     .PTR_CAC
+    ADDQ.W  #4, D1 ;con flor
+    ;Cargamos el cactus
+.PTR_CAC:
+    LEA     CACTUS_TABLA_R, A1
+    MOVEA.L 0(A1,D1.W), A1
+    MOVE.W  D6, D1
+    ADD.W   #CAC_SPR_DX, D1
+    MOVE.W  D7, D2
+    ADD.W   #CAC_SPR_DY, D2
+    BSR     CAC_DIBUJAR_RECTS
+    BRA     .FIN
+    ;si es flor dibujamos la flor
+.ES_FLOR:
+    LSL.W   #2, D1
+    LEA     FLOR_TABLA_R, A1
+    MOVEA.L 0(A1,D1.W), A1
     MOVE.W  D6, D1
     ADD.W   #CAC_FLOR_DX, D1
-    MOVE.W  D1, D3
-    ADD.W   #CAC_FLOR_LADO-1, D3
     MOVE.W  D7, D2
     ADD.W   #CAC_FLOR_DY, D2
-    CMP.W   #CAC_ZONA_Y1, D2
-    BLT     .FIN
-    MOVE.W  D2, D4
-    ADD.W   #CAC_FLOR_LADO-1, D4
-    CMP.W   #CAC_ZONA_Y2, D4
-    BGT     .FIN
-    ANDI.L  #$0000FFFF, D1
-    ANDI.L  #$0000FFFF, D2
-    ANDI.L  #$0000FFFF, D3
-    ANDI.L  #$0000FFFF, D4
-    MOVE.L  #COLOR_BLANCO, D5
-    BSR     DIBUJAR_ELIPSE
-    
+    BSR     CAC_DIBUJAR_RECTS
 
 .FIN:
-    MOVEM.L (A7)+, D0-D7
+    MOVEM.L (A7)+, D0-D7/A1
     RTS
 
+*-----------------------------------------------------------
+CAC_DIBUJAR_RECTS:
+*Descripcion: Dibuja los cactuss a escala 2
+* usando la subrutina de dibujar rectangulos. siempre en blanco
+*I: A0 = tabla, D1. = X1 D2.W = Y1
+*O: nada
+*Registros modificados: nada
+*-----------------------------------------------------------
+
+
+*Funciona igual que la otra pero calcula
+*X como base +2*x + 1
+    MOVEM.L D0-D7/A1, -(A7)
+    MOVE.W  D1, D6
+    MOVE.W  D2, D7
+    MOVE.L  #COLOR_BLANCO, D5
+    MOVE.W  (A1)+, D0
+    BEQ     .FIN
+    SUBQ.W  #1, D0
+.LOOP:
+    MOVE.W  (A1)+, D1
+    ADD.W   D1, D1
+    ADD.W   D6, D1 ;X1
+    MOVE.W  (A1)+, D2
+    ADD.W   D2, D2
+    ADD.W   D7, D2 ;Y1
+    MOVE.W  (A1)+, D3
+    ADD.W   D3, D3
+    ADDQ.W  #1, D3
+    ADD.W   D6, D3 ;X2
+    MOVE.W  (A1)+, D4
+    ADD.W   D4, D4
+    ADDQ.W  #1, D4
+    ADD.W   D7, D4 ;Y2
+    BSR     CAC_RECT
+    DBRA    D0, .LOOP
+.FIN:
+    MOVEM.L (A7)+, D0-D7/A1
+    RTS
 
 *-----------------------------------------------------------
 CAC_BORRAR_CELDA:
@@ -982,6 +1018,9 @@ CAC_PAT_ULTIMO:     DS.W    1
 
 CAC_PASADA:         DS.B    1
                     DS.W    0
+
+
+
 
 
 

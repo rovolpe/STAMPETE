@@ -41,3 +41,24 @@
 mkdir -p DATA/
 ./generador_pseudoaleatori.sh > DATA/RANDOM_DATA.X68
 ```
+
+CARGAR SPRITES COMO RECTANGULOS??
+
+Si en vez de dibujar fila a fila, que por ahora hemos visto que va demasiado lento, dibujasemos
+Rectángulos también cuando va por columnas el numero de traps se reduciria muchisimo
+
+Pero los sprites no están cargados de forma que se pueda mirar si son rectángulos facilmente
+
+Por eso, si pusiesemos en cada fila de sprites los ficheros asi:
+
+DC.W X (numero sprites)
+DC.W X1, Y1, X2, Y2 (Coordenadas de cada rectángulo)
+DC.W X1, Y1, X2, Y2
+...
+DC.W X1, Y1, X2, Y2
+
+Habría una fila por rectángulo, pero el sprite sería facilisimo de dibujar y gastaría poquisimo
+Siendo mucho más simple
+
+Lo dificil sería hacer el script que lo pase a rectángulos, pero creo que
+para algo así burguera nos dejaría hacerlo con IA y no nosotros

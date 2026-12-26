@@ -166,20 +166,23 @@ ANIMAR_BUFALOS:
     
     ;Elegimos el sprite
     MOVE.W BUFALO_FRAME, D0
-    LEA Bufalos1, A0
+    LEA Bufalos1_R, A0
     CMP.W #1, D0
     BNE .NO1
-    LEA Bufalos2, a0
+    LEA Bufalos2_R, A0
 .NO1
     CMP.W #2, D0
     BNE .DIBUJA
-    LEA Bufalos3, A0
+    LEA Bufalos3_R, A0
 .DIBUJA:
     MOVE.W  #BUFALOX, D1
     MOVE.W  #BUFALOY, D2
-    MOVE.W  #39, D3
-    MOVE.W  #BUFALO_ALTO, D4
     BSR DIBUJAR_SPRITE_RECT
+    
+    MOVE.B #1, COWBOY_REDIBUJAR
+    ;A veces borraba a pete, por lo
+    ;que ponemos esto para que si lo 
+    ;borra que lo redibuje
 .FIN:
     MOVEM.L (A7)+, D0-D5/A0
     RTS
@@ -195,6 +198,8 @@ BUFALO_ULTIMO:   DS.L 1
 BUFALO_FRAME:    DS.W 1
 BUFALO_DIBUJADO: DS.B 1
                  DS.W 0
+
+
 
 
 

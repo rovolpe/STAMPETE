@@ -67,16 +67,23 @@ COWBOY_ANIMAR:
 *O: nada
 *Registros modificados: nada
 *-----------------------------------------------------------
-
-    ADDQ.W  #1, COWBOY_ANIM_TIMER
-    CMP.W   #COWBOY_ANIM_DELAY, COWBOY_ANIM_TIMER
+    MOVEM.L  D0-D1, -(A7)
+    BSR     GUARDAR_TIEMPO_SISTEMA ;esto deja en d1 el tiempo
+    MOVE.L  D1, D0 ;D0 TIEMPO
+    SUB.L   COWBOY_ANIM_ULTIMO, D0 
+    CMP.L   #COWBOY_ANIM_CS, D0
     BLT     .FIN
-    CLR.W   COWBOY_ANIM_TIMER
+    
+.AVANZA:
+    MOVE.L  D1, COWBOY_ANIM_ULTIMO
     ADDQ.W  #1, COWBOY_ANIM_FRAME
     CMP.W   #3, COWBOY_ANIM_FRAME
-    BLT     .FIN
+    BLT     .CAMBIO
     CLR.W   COWBOY_ANIM_FRAME
+.CAMBIO:
+    MOVE.B  #1, COWBOY_REDIBUJAR 
 .FIN:
+    MOVEM.L (A7)+, D0-D1
     RTS
 *-----------------------------------------------------------
 COWBOY_DRAW:
@@ -476,13 +483,14 @@ BULLET_CLICK_PREV:  DS.B    1
 
 *PARA LA ANIMACION DEL CABALLO
 
-COWBOY_ANIM_DELAY   EQU     5 ; Ajusta velocidad de animación
 
-COWBOY_ANIM_TIMER:  DS.W    1
+COWBOY_ANIM_ULTIMO: DS.L    1
 COWBOY_ANIM_FRAME:  DS.W    1
 
 COWBOY_REDIBUJAR:   DS.B    1 ;FLAG DE REDIBUJADO
                     DS.W    0
+
+
 
 
 

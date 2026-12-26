@@ -43,13 +43,12 @@ MOSTRAR_MENU:
     
     MOVEM.L D0-D4, -(A7)
     
-    LEA MenuStampete, A0
+    LEA MenuStampete_R, A0
     MOVE.W #MenuX, D1
     MOVE.W #MenuY, D2
-    MOVE.W #50, D3
-    MOVE.W #600, D4 
+
     
-    BSR DIBUJAR_SPRITE
+    BSR DIBUJAR_SPRITE_RECT
     
     MOVE.B  #1, MENU_DIBUJADO
     
@@ -395,6 +394,7 @@ LETRA_CONT:     DS.W 1 ;CONTADOR DE LETRAS INTRODUCIDAS
 
 MENU_DIBUJADO:  DS.B    1
                 DS.W    0
+
 
 
 
