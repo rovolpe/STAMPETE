@@ -94,10 +94,21 @@ CACTUS_ALTO         EQU 70
 CAC_ZONA_X1         EQU LINEA_VERTICAL1_MARCO+GROSOR_LINEA_VERTICAL_MARCO+1
 CAC_ZONA_X2         EQU LINEA_VERTICAL2_MARCO-GROSOR_LINEA_VERTICAL_MARCO-1
 CAC_ZONA_Y1         EQU 0
-CAC_ZONA_Y2         EQU 600
+CAC_ZONA_Y2         EQU 520
 
 COWBOY_ANIM_CS      EQU    33 ;Ajusta velocidad de animacion de pete 
 ;Cada cuantas centesimas de segundo se anima
+
+
+;Cosas de la animación de derrota
+DER_MUERTE_FRAMES EQU 8 ;Frames de cada fotograma de la animación
+DER_PETE_ESC EQU 4 ;Escala de pete
+DER_PETE_LADO EQU 32*DER_PETE_ESC ;El largo de pete según su escala
+DER_PETE_X EQU (PANTALLA_ANCHO-DER_PETE_LADO)/2
+DER_PETE_Y EQU 190 ;Coords más o menos entre el botón y el título
+
+
+
 
 
 
