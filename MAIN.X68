@@ -100,6 +100,8 @@ MAIN_LOOP:
     
     ;MODULOS CON LOS SPRITES CARGADOS
     
+    INCLUDE "SPRITES/TUTORIAL.X68"
+    
     
     INCLUDE "SPRITES/CACTUS_RECTANGULOS.X68"
 
@@ -129,6 +131,7 @@ MAIN_LOOP:
 
 
     END    START        ; last line of source
+
 
 
 

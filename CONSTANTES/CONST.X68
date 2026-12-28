@@ -139,6 +139,8 @@ COWBOY_Y_MAX    EQU 500
 BUFALO_FOTOGRAMAS  EQU 33
 
 
+;Numero de frames que se ve el tutorial
+TUTO_FRAMES EQU 100
 
 
 

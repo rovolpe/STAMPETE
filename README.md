@@ -16,18 +16,13 @@
         Borra una, otra, cuando son 6 aumenta cooldown para el siguiente 
         disparo, pone audio de recarga y al acabar el cooldown vuelve
         a dibujar las 6
-    -Bufalos y animación MATIAS
     -Caballito JAUME
-    -Pete => Revisar animación MATIAS
-    -Animación derrota MATIAS 
     -Mira JAUME
-    -Cactus => Todos los dibujos y modificar hitbox MATIAS
 
     -Imatge inici tutorial MATIAS (dibuix JAUME)
 
 
 -Crear patrones custom en el .txt MATIAS
--Optimitzar tota la visualització d'imatges MATIAS 
 
 -Usar lista numeros aleatorios ARNAU
 
