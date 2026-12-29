@@ -19,6 +19,7 @@ COWBOY_RADIO         EQU 15 ;Como por ahora es un círculo lo
                         ;trataremos así, más adelante borrar
                         
 ;BALAS
+BULLET_AMOUNT EQU 6
 BULLET_DURATION EQU 8
 BULLET_RADIO EQU 12
 
@@ -63,7 +64,13 @@ COLOR_BLANCO            EQU $00FFFFFF
  
 ;uno por audio
 *EFECTOS DE SONIDO: IDS
-SND_PRUEBA      EQU 0 
+SND_MENUTHEME      EQU 0
+SND_GAMETHEME      EQU 1
+SND_SHOT           EQU 2
+SND_RELOAD         EQU 3
+SND_EATFLOWER      EQU 4
+SND_DAMAGE         EQU 5
+SND_PRUEBA         EQU 7
      
 ;Coordenadas hitbox cowboy                         
 COWBOY_X_MIN    EQU 95
@@ -132,6 +139,11 @@ FILA_Y              EQU 0
 FILA_ACTIVA         EQU 4
 FILA_CELDAS         EQU 6  
 FILA_TAM            EQU FILA_CELDAS+CAC_COLS
+
+
+
+
+
 
 
 

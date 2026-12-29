@@ -65,10 +65,7 @@ GAME_UPDATE:
 
     ;Lógica del juego
 .LG_GM:
-    ;Reproducimos el sonido
-    MOVE.B  #SND_PRUEBA, D1
-    BSR REPRODUCIR_SONIDO
-    
+
     ;Actualizamos el contador
     BSR ACTUALIZAR_CONTADOR
     
@@ -79,6 +76,11 @@ GAME_UPDATE:
     BSR COWBOY_UPDATE
     BSR BULLET_UPDATE
     BSR CACTUS_UPDATE
+    
+    ;Reproducimos el sonido
+    MOVEQ #SND_GAMETHEME, D1
+    BSR XREPRODUCIR_SONIDO
+    
     
     
     TST.W   STAMINA_ACTUAL
@@ -172,6 +174,16 @@ GAME_DRAW:
                  DS.W    0
 ESTADO_JUEGO:    DS.B    1
                  DS.W    0
+
+
+
+
+
+
+
+
+
+
 
 
 

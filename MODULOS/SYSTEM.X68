@@ -57,7 +57,7 @@ INIT_SYSTEM:
 *REGISTROS MODIFICADOS: Nada
 *----------------------------------------------------------- 
 
-    MOVEM.L D0-D2, -(A7) ;Guardamos los reg en la pila
+    MOVEM.L D0-D3, -(A7) ;Guardamos los reg en la pila
     ORI.W #$0700, SR ;Desactivamos todas las interrupciones
     
     
@@ -96,7 +96,7 @@ INIT_SYSTEM:
 * Bits 6-0, IRQ number 1 through 7
 * D3.L, Auto Interval in milliseconds, 
 * 1000 = 1 second
-*/////////////////////////////////    
+*/////////////////////////////////       
 
     MOVE.L #T_HW_EXC, D0
     MOVE.B  #6, D1              
@@ -108,7 +108,7 @@ INIT_SYSTEM:
 * por ahora están puestos en 30.
 *!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
             
-    MOVE.L  #30, D3             
+    MOVE.L  #(1000/FPS_OBJETIVO), D3             
     TRAP    #15
     
     ;Inicializar ventana gráfica
@@ -169,7 +169,7 @@ INIT_SYSTEM:
 */////////////////////////////////    
 
     ANDI.W #$F8FF, SR ;reactivamos interrupciones
-    MOVEM.L (A7)+, D0-D2
+    MOVEM.L (A7)+, D0-D3
     RTS
 
 
@@ -479,23 +479,56 @@ CARGAR_SONIDO:
 REPRODUCIR_SONIDO:
 *Descripción: Reproduce un sonido cargado dado el ID
 
-*I: D1.B (ID del sonido a reproducir (Es .B, max 255 
+*I: D1.B (ID del sonido a reproducir (Es .B, max 15 
 * sonidos distintos)
 *O: nada
 *REGISTROS MODIFICADOS: nada 
 *-----------------------------------------------------------
-        MOVEM.L D0-D1, -(A7)
+        MOVEM.L D0-D2, -(A7)
+        
+        ; Activamos el flag de sonido activo
+        BSET    D1, D2              ; Activa el flag para cuando usemos XREPRODUCIR_SONIDO
+        MOVE.W  D2, SONIDOS_ACTIVOS
         
         MOVE.B #T_REPRO_SO, D0
         TRAP #15
         
-        MOVEM.L (A7)+, D0-D1
+        MOVEM.L (A7)+, D0-D2
+        RTS
+*-----------------------------------------------------------
+XREPRODUCIR_SONIDO:
+*Descripción: Reproduce un sonido cargado dado el ID 
+*
+* !!! SOLO SI NO ESTÁ SONANDO YA ¡¡¡¡
+
+*I: D1.B (ID del sonido a reproducir (Es .B, max 15 
+* sonidos distintos)
+*O: nada
+*REGISTROS MODIFICADOS: nada 
+*-----------------------------------------------------------
+        MOVEM.L D0-D2, -(A7)
+        
+        ; Comprobamos que no esté el sonido activo
+        MOVE.W SONIDOS_ACTIVOS, D2 
+        BTST D1, D2
+        BNE .FIN
+        
+        ; Acivamos el flag de sonido activo
+        BSET    D1, D2
+        MOVE.W  D2, SONIDOS_ACTIVOS
+        
+        ; Reproducimos el sonido
+        MOVE.B #T_REPRO_SO, D0
+        TRAP #15
+        
+.FIN
+        MOVEM.L (A7)+, D0-D2
         RTS
 *-----------------------------------------------------------
 DETENER_SONIDO:
 *Descripción: Para cualquier sonido activo
 
-*I: nada
+*I: D1.B ID del sonido que queremos parar
 *O: nada
 *REGISTROS MODIFICADOS: nada
 *-----------------------------------------------------------
@@ -506,9 +539,15 @@ DETENER_SONIDO:
 
         MOVEM.L D0-D2, -(A7)
         
-        MOVE.L #3, D2
-        MOVE.B #T_CTRL_SO, D0
-        TRAP #15
+        ; Paramos el sonido
+        MOVEQ   #T_CTRL_SO, D0
+        MOVEQ   #2, D2
+        TRAP    #15
+
+        ; Bajamos el flag
+        MOVE.W  SONIDOS_ACTIVOS, D2
+        BCLR    D1, D2
+        MOVE.W  D2, SONIDOS_ACTIVOS
         
         MOVEM.L (A7)+, D0-D2
         RTS
@@ -773,6 +812,13 @@ SEED_ALEATORIA: DS.W 1
 ULTIMO_COLOR    DS.L 1
 MOUSE_CLICK: DS.B    1
              DS.W    0
+SONIDOS_ACTIVOS:    DS.B   2
+
+
+
+
+
+
 
 
 

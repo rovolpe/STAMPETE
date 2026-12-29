@@ -9,7 +9,7 @@
 *-----------------------------------------------------------
 *MAIN
 *Utiliza el módulo game para tratar los estados del juego y
-*gestionar las fases del bucle principal del juego.
+*gestionar las fases del bucle principal del juego. 
 *-----------------------------------------------------------
     ORG    $1000
 
@@ -59,7 +59,7 @@ MAIN_LOOP:
 *-----------------------------------------------------------
 *FASE SINCRONIZACIÓN FPS
 *-----------------------------------------------------------
-   BSR     ESPERAR_FPS
+    BSR     ESPERAR_FPS
 *-----------------------------------------------------------
 
 
@@ -123,6 +123,12 @@ MAIN_LOOP:
 
 
     END    START        ; last line of source
+
+
+
+
+
+
 
 
 

@@ -281,6 +281,8 @@ BULLET_UPDATE:
     MOVE.W #BULLET_DURATION, BULLET_TIMER
     CLR.B BULLET_BORRAR
     
+    BSR BULLET_SOUND
+    
     MOVE.W  MOUSE_X, D1
     MOVE.W  MOUSE_Y, D2
     BSR     CAC_BUSCAR_CELDA ; D0 =tipo, D3 =ranura, D4 =col
@@ -328,7 +330,21 @@ BULLET_RECORT:
     RTS
     
     
+*-----------------------------------------------------------
+BULLET_SOUND:
+* Reproduce el sonido del disparo
+
+*-----------------------------------------------------------   
+    MOVEM.L D1, -(A7)
     
+    
+    MOVEQ  #SND_SHOT, D1
+    BSR DETENER_SONIDO
+    BSR XREPRODUCIR_SONIDO
+.FIN
+    MOVEM.L (A7)+, D1
+    RTS
+
 
 *-----------------------------------------------------------
 BULLET_DRAW:
@@ -490,6 +506,11 @@ COWBOY_ANIM_FRAME:  DS.W    1
 
 COWBOY_REDIBUJAR:   DS.B    1 ;FLAG DE REDIBUJADO
                     DS.W    0
+
+
+
+
+
 
 
 
