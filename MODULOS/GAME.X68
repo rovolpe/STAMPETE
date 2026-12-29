@@ -129,8 +129,11 @@ GAME_DRAW:
     BSR     DIBUJAR_STAMINA
     BSR     DIBUJAR_CONTADOR
     BSR     DIBUJAR_MARCO
+    BSR     ANIMAR_BUFALOS
     BSR     DIBUJAR_CACTUS
     BSR     BULLET_DRAW
+    
+    BSR     COWBOY_ANIMAR
     
     ;Dibuja el cowboy solo si se ha movido o si lo taparon
     MOVE.W  COWBOY_POS_X, D0
@@ -174,24 +177,6 @@ GAME_DRAW:
                  DS.W    0
 ESTADO_JUEGO:    DS.B    1
                  DS.W    0
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 *~Font name~Courier New~
 *~Font size~10~

@@ -373,8 +373,7 @@ DIBUJAR_RECTANGULO_RELLENO:
 
 * I: D1.W X1 D2.W Y2 D3.W X2 D4.W Y2 D5.L COLOR
 * Recordatorio formato color = $00BBGGRR
-* El color del pen no se modifica porque lo haremos todo
-* blanco
+
 * O: Nada
 *REGISTROS MODIFICADOS: Nada
 *-----------------------------------------------------------
@@ -813,6 +812,7 @@ ULTIMO_COLOR    DS.L 1
 MOUSE_CLICK: DS.B    1
              DS.W    0
 SONIDOS_ACTIVOS:    DS.B   2
+
 
 
 

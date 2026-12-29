@@ -44,11 +44,11 @@ COWBOY_ERASE:
     ;dibuja un rectangulo que borra las coords del cowboy
     MOVE.W  COWBOY_PREV_X, D1
 
-    SUB.W   #16, D1
+    SUB.W   #8, D1
     MOVE.W  COWBOY_PREV_Y, D2
     SUB.W   #16, D2
     MOVE.W  COWBOY_PREV_X, D3
-    ADD.W   #15, D3
+    ADD.W   #7, D3
     MOVE.W  COWBOY_PREV_Y, D4
     ADD.W   #15, D4
     MOVE.L  #COLOR_NEGRO, D5
@@ -67,16 +67,23 @@ COWBOY_ANIMAR:
 *O: nada
 *Registros modificados: nada
 *-----------------------------------------------------------
-
-    ADDQ.W  #1, COWBOY_ANIM_TIMER
-    CMP.W   #COWBOY_ANIM_DELAY, COWBOY_ANIM_TIMER
+    MOVEM.L  D0-D1, -(A7)
+    BSR     GUARDAR_TIEMPO_SISTEMA ;esto deja en d1 el tiempo
+    MOVE.L  D1, D0 ;D0 TIEMPO
+    SUB.L   COWBOY_ANIM_ULTIMO, D0 
+    CMP.L   #COWBOY_ANIM_CS, D0
     BLT     .FIN
-    CLR.W   COWBOY_ANIM_TIMER
+    
+.AVANZA:
+    MOVE.L  D1, COWBOY_ANIM_ULTIMO
     ADDQ.W  #1, COWBOY_ANIM_FRAME
     CMP.W   #3, COWBOY_ANIM_FRAME
-    BLT     .FIN
+    BLT     .CAMBIO
     CLR.W   COWBOY_ANIM_FRAME
+.CAMBIO:
+    MOVE.B  #1, COWBOY_REDIBUJAR 
 .FIN:
+    MOVEM.L (A7)+, D0-D1
     RTS
 *-----------------------------------------------------------
 COWBOY_DRAW:
@@ -176,35 +183,28 @@ COWBOY_UPDATE_COORDS:
         
         
         ;Colisiones con los bordes de la pantalla
-        ;DETECCIÓN CON LADOS DERECHO E IZQUIERDO
-
-        CMP.W #COWBOY_X_MAX, D0
-        BGT   .COL_X
-        CMP.W #COWBOY_X_MIN, D0
-        BLT .COL_X
-        BRA .GUARDAR_X
-
         
-        ;COLISIÓN X(En coord X no se moverá)
-.COL_X:
-        MOVE.W COWBOY_POS_X, D0
-        
+       
+    CMP.W   #COWBOY_X_MAX, D0
+    BLE     .X_NO_MAX
+    MOVE.W  #COWBOY_X_MAX, D0
+.X_NO_MAX:
+    CMP.W   #COWBOY_X_MIN, D0
+    BGE     .GUARDAR_X
+    MOVE.W  #COWBOY_X_MIN, D0
 .GUARDAR_X:
-        MOVE.W D0, COWBOY_POS_X
-        
-        ;MIRAMOS ARRIBA Y ABAJO
-        CMP.W #COWBOY_Y_MAX, D1
-        BGT .COL_Y
-        CMP.W #COWBOY_Y_MIN, D1
-        BLT   .COL_Y
-        BRA   .GUARDAR_Y
-        ;COLISIÓN Y
-.COL_Y:
-        MOVE.W COWBOY_POS_Y, D1
+    MOVE.W  D0, COWBOY_POS_X
+
+    CMP.W   #COWBOY_Y_MAX, D1
+    BLE     .Y_NO_MAX
+    MOVE.W  #COWBOY_Y_MAX, D1
+.Y_NO_MAX:
+    CMP.W   #COWBOY_Y_MIN, D1
+    BGE     .GUARDAR_Y
+    MOVE.W  #COWBOY_Y_MIN, D1
 .GUARDAR_Y:
-        MOVE.W D1, COWBOY_POS_Y
-        
-        RTS
+    MOVE.W  D1, COWBOY_POS_Y
+    RTS
         
 *-----------------------------------------------------------
 COWBOY_UPDATE:
@@ -499,54 +499,12 @@ BULLET_CLICK_PREV:  DS.B    1
 
 *PARA LA ANIMACION DEL CABALLO
 
-COWBOY_ANIM_DELAY   EQU     5 ; Ajusta velocidad de animación
 
-COWBOY_ANIM_TIMER:  DS.W    1
+COWBOY_ANIM_ULTIMO: DS.L    1
 COWBOY_ANIM_FRAME:  DS.W    1
 
 COWBOY_REDIBUJAR:   DS.B    1 ;FLAG DE REDIBUJADO
                     DS.W    0
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 *~Font name~Courier New~
 *~Font size~10~

@@ -17,9 +17,9 @@
 * MÓDULOS DE CONSTANTES
 *-----------------------------------------------------------
 
-    INCLUDE "CONSTANTES/CONST.X68"
     INCLUDE "CONSTANTES/SYSCONST.X68"
     INCLUDE "CONSTANTES/VIEWPORT.X68"
+    INCLUDE "CONSTANTES/CONST.X68"
 
 
 
@@ -99,6 +99,14 @@ MAIN_LOOP:
     
     
     ;MODULOS CON LOS SPRITES CARGADOS
+    
+    INCLUDE "SPRITES/TUTORIAL.X68"
+    
+    
+    INCLUDE "SPRITES/CACTUS_RECTANGULOS.X68"
+
+
+    INCLUDE "SPRITES/SPRITES_RECTANGULOS.X68"
         
       
     INCLUDE "SPRITES/MIRA.X68"
@@ -123,14 +131,6 @@ MAIN_LOOP:
 
 
     END    START        ; last line of source
-
-
-
-
-
-
-
-
 
 *~Font name~Courier New~
 *~Font size~10~

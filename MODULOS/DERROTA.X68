@@ -43,6 +43,7 @@ ENTRAR_DERROTA:
     CLR.B   DERROTA_DIBUJADA
     BSR     BORRAR_PANTALLA ;Pone estado de derrota en el juego
     MOVE.B  #ESTADO_VAL_DERROTA, ESTADO_JUEGO
+    BSR ANIMACION_DERROTA
 
     MOVEM.L (A7)+, D1-D2/A0
     RTS
@@ -143,17 +144,74 @@ GESTIONAR_DERROTA:
     RTS
 
 
+*-----------------------------------------------------------
+ANIMACION_DERROTA:
+*Dibuja la animación de la derrota
+;La idea es que parpadee la pantalla y luego dibuje a pete
+;con su aninmación
 
+;i = nada
+;o = nada
+;reg modificados = nada
+*-----------------------------------------------------------
+    MOVEM.L D0-D7/A0-A1, -(A7)
+    
+    ;PETE MURIENDO
+    LEA DER_TABLA_MUERTE, A1
+    MOVE.W #4, D6 ;DBRA
+.MUERTE:
+    MOVE.W  #DER_PETE_X, D1
+    MOVE.W  #DER_PETE_Y, D2
+    MOVE.W  #DER_PETE_X+DER_PETE_LADO-1, D3
+    MOVE.W  #DER_PETE_Y+DER_PETE_LADO-1, D4
+    MOVE.L  #COLOR_NEGRO, D5
+    BSR     DIBUJAR_RECTANGULO_RELLENO
+    
+    MOVEA.L (A1)+, A0
+    MOVE.W  #DER_PETE_X, D1
+    MOVE.W  #DER_PETE_Y, D2
+    MOVE.W  #2, D3                  ;2 words por fila
+    MOVE.W  #32, D4                 ;32 filas
+    MOVE.W  #DER_PETE_ESC, D5
+    BSR     DIBUJAR_SPRITE_ESCALA
+    
+    BSR     REPINTAR_PANTALLA
+    MOVE.W  #DER_MUERTE_FRAMES, D0
+    BSR     DER_ESPERAR
+    DBRA    D6, .MUERTE
 
+    MOVEM.L (A7)+, D0-D7/A0-A1
+    RTS
+    
+    
+*-----------------------------------------------------------
+DER_ESPERAR:
+*Espera D0.W frames
+
+;i = D0.W
+;o = nada
+;reg modificados = D0
+*-----------------------------------------------------------    
+.LOOP:
+    BSR     ESPERAR_FPS
+    SUBQ.W  #1, D0
+    BNE     .LOOP
+    RTS
 
 *DATOS
 
 DER_TXT_TITULO:     DC.B    'HAS PERDIDO',0
                     DS.W    0
+                    
+DER_TABLA_MUERTE:   DC.L    PeteDeath1, PeteDeath2, PeteDeath3
+                    DC.L    PeteDeath4, PeteDeath5
 
 DERROTA_DIBUJADA:   DS.B    1
 DERROTA_REGISTRADO: DS.B    1
                     DS.W    0
+
+
+
 
 
 

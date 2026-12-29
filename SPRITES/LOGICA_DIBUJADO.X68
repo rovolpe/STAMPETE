@@ -111,11 +111,6 @@ DIBUJAR_SPRITE_ESCALA:
     MOVE.W  D4, ESC_ALTO
     MOVE.W  D5, ESC_FACTOR
     
-    ;Color blanco
-    MOVE.L #COLOR_BLANCO, D1
-    MOVE.B #T_PEN_COLOR, D0
-    TRAP #15
-    MOVE.L  #-1, ULTIMO_COLOR ;lo mismo que en la otra
     
     CLR.W D7 ;D7 usado como indice de a fila actual del sprite
     
@@ -168,35 +163,73 @@ DIBUJAR_SPRITE_ESCALA:
 *coords X Y iniciales (esquina
 *superior izq)
 
-*Funciona con un bucle doble
+*Usa dibujar_rectangulo_relleno
 
 *----------------------------
 
 .PINT_BLQ:
+    ;Dibujamos un rectangulo de la dimension que toca
+    MOVEM.L D3-D5, -(A7)
+    MOVE.W  D1, D3
+    ADD.W   ESC_FACTOR, D3
+    SUBQ.W  #1, D3
+    MOVE.W  D2, D4
+    ADD.W   ESC_FACTOR, D4
+    SUBQ.W  #1, D4
+    MOVE.L  #COLOR_BLANCO, D5
+    BSR     DIBUJAR_RECTANGULO_RELLENO
 
-    MOVEM.L D3-D4, -(A7)
-    MOVE.W ESC_FACTOR, D4 ;D4= numero de filas
 
-.BUCLEY:
-    MOVE.W ESC_FACTOR, D3 ;D3 = Numero de columnas
-    MOVE.W D1, ESC_TMP_X ;Guardamos la X inicial de la fila
-    
-.BUCLEX: 
-    MOVE.B #T_GRAF_PIXEL, D0
-    TRAP #15
-    
-    ADDQ.W #1, D1 ;X++
-    SUBQ.W #1, D3
-    BNE .BUCLEX
-    
-    MOVE.W ESC_TMP_X, D1 ;Volvemos a la  inicial
-    ADDQ.W #1, D2
-    SUBQ.W #1, D4
-    BNE .BUCLEY
-    MOVEM.L (A7)+, D3-D4
+    MOVEM.L (A7)+, D3-D5
     RTS
     
+*----------------------------------------------------------
+DIBUJAR_SPRITE_RECT:
+*Con la subrutina anterior de dibujar un sprite el juego
+*Hace muchos traps y va mas lento
+* Por ello, hemos hecho que el programa dibuje rectangulos si
+*hay sprites juntos, es decir, si lee 001111100 dibujara
+*en lugar de hacer 5 traps para dibujar un pixel, 1 trap para
+*dibujar un rectangulo en esas coords
+* 1 = píxel activo, 0 = transparente para cualquier tamaño.
+*
+*El tamaño de fila tiene que ser siempre multiplo de 16
+*I: A0.L = Datos de rectangulos
+* el primero es el numero de rectangulos y luego
+* coords de cada uno 
+*   D1.W =X superior izquierda D2.W =Y superior izquierda
+
+*O: Nada
+*Registros modificados: Nada
+*----------------------------------------------------------
+
+    MOVEM.L D0-D7/A0, -(A7)
     
+    MOVE.W  D1, D6 ;D6 X
+    MOVE.W  D2, D7 ;D7 Y
+    MOVE.L  #COLOR_BLANCO, D5 El color es blanco
+    MOVE.W  (A0)+, D0 ;Tenemos en D0 el numero de rectangulosa dibujar
+    BEQ     .FIN
+    SUBQ.W  #1, D0 ;para el dbra
+.LOOP:
+    ;A cada coordenada
+    ;Hay que sumarle la x e y base
+    MOVE.W  (A0)+, D1
+    ADD.W   D6, D1
+    MOVE.W  (A0)+, D2
+    ADD.W   D7, D2
+    MOVE.W  (A0)+, D3
+    ADD.W   D6, D3
+    MOVE.W  (A0)+, D4
+    ADD.W   D7, D4 
+    BSR     DIBUJAR_RECTANGULO_RELLENO
+    DBRA    D0, .LOOP ;bucle n veces
+
+.FIN:
+    MOVEM.L (A7)+, D0-D7/A0
+    RTS
+
+
 ;variables subrutina1 sin escalar
 
 SPR_X0:         DS.W    1
@@ -214,6 +247,11 @@ ESC_FACTOR: DS.W    1
 ESC_WORD:   DS.W    1
 ESC_TMP_X:  DS.W    1
             DS.W    0
+            
+
+
+
+
 
 
 

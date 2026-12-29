@@ -25,83 +25,121 @@ INIT_STAMINA:
     MOVEM.L D0, -(A7)
     MOVE.W #STAMINA_MAX, STAMINA_ACTUAL
     MOVEM.L (A7)+, D0
-    
+    MOVE.B  #$FF, STAMINA_FILAS
+    CLR.B CABALLITO_DIBUJADO
     RTS
     
     
 *------------------------------------------------------------
 DIBUJAR_STAMINA:
-*Descripción: Dibuja la barra de stamina. Una barra blanca
-* que se encoge con el tiempo
+*Descripción: Dibuja la barra de stamina. 
+
+*Es una pastanaga ahora, dibuja la pastanaga y 
+*Se salta bloques de la zanahoria para 
+*que se vayan borrando segun el % de stamina restante
+
+*Siendo de la siguiente forma:
+*<85% borra primeras 10 filas
+*<70% borra primeras 20 filas
+*<55% borra primeras 28 filas
+*<40% borra primeras 36 filas
+*<25% borra primeras 43 filas
+*<10% borra primeras 53 filas
+*<3% borra primeras 63 filas (todas practicamente)
+*Solo redibuja al cambiar de tramo para evitar lag
+
+*Tambien dibuja el caballo, lo hace normal y la barra
+* de stamina a escala 4
 *I: (STAMINA_ACTUAL)
 *O:  nada
 *Registros modificados: nada
 *------------------------------------------------------------
 
-    MOVEM.L D0-D6, -(A7)
-    
-    
-*//////////////////////////////////////////
-*Lógica de las coordenadas:
+    MOVEM.L D0-D6/A0, -(A7)
+   
+;Dibujamos el caballito  
 
-* Calcula la altura actual en D0
-* Le resta a esta la STAMINA_Y2 para saber
-* donde empieza la zona blanca
+    TST.B   CABALLITO_DIBUJADO
+    BNE     .YA_DIBUJADO
 
-*Mete D6 dentro del rango, .MIN y .MAX para
-*ver si se pasa del rango
+; 72x64 (padded 80px, 5 DC.W/row) - mode=white
+;CABALLO_X           EQU 718
+;CABALLO_Y           EQU 380
 
-*Dibuja una zona negra arriba como un
-*rectángulo con las coordenadas de 
-*la barra y Y2 como D6
 
-*Dibuja la zona blanca 
-*//////////////////////////////////////////
-    CLR.L D0 ;Calculamos la altura actual
-    MOVE.W STAMINA_ACTUAL, D0 ;Tenemos en D0 la stamina actual
-    MULU.W #STAMINA_ALTO_MAX, D0 ; D0*ALTOMAX
-    DIVU.W #STAMINA_MAX, D0 ;D0 / STAMINA_MAX
-    ANDI.L #$0000FFFF, D0 ;Nos quedamos el cociente solo
-    
-    ;Dibujamos la parte de arriba  = stamina_y2 - alto_actual
-    
-    MOVE.W #STAMINA_Y2, D6
-    SUB.W D0, D6
-    
-    CMP.W #STAMINA_Y1, D6
-    BGE .MIN
-    MOVE.W #STAMINA_Y1, D6
-.MIN:
-    CMP.W #STAMINA_Y2, D6
-    BLE .MAX
-    MOVE.W #STAMINA_Y2, D6
-.MAX
+    LEA     CaballoIcono, A0
+    MOVE.W  #CABALLO_X, D1
+    MOVE.W  #CABALLO_Y, D2
+    MOVE.W  #5, D3 
+    MOVE.W  #64, D4
+    BSR     DIBUJAR_SPRITE
 
-    ;Borramos el negro de la zona vacia
-    CMP.W #STAMINA_Y1, D6 ;Miramos si hay altura
-    BLE .DIBUJAR_BLANCO
+    MOVE.B  #1, CABALLITO_DIBUJADO
+
+.YA_DIBUJADO:
+   
+;Calculamos el % de stamina
+
+; D0 es el porcentaje
+
+; STAMINA_ACTUAL *100 / STAMINA_MAX
+
+    MOVE.W STAMINA_ACTUAL, D0
+    ANDI.L #$0000FFFF, D0 ;Borramos parte alta 
+    MULU.W #100, D0
+    DIVU.W  #STAMINA_MAX, D0
+    ANDI.L  #$0000FFFF, D0 ;Borramos el resto, solo cociente
+
+    
+    LEA STAMINA_TABLA, A0
+    
+.BUSCAR:
+    CMP.B (A0)+, D0 ;D0 < UMBRAL??
+    BLO  .ENCONTRADO
+    ADDQ.L #1, A0 ;Se salta filas n veces
+    BRA .BUSCAR
+    
+.ENCONTRADO:
+    MOVEQ #0, D6
+    MOVE.B (A0), D6 ;En d6 tenemos el num de filas a borrar
     
     
-    ;Rectángulo negro
-    MOVE.W  #STAMINA_X1, D1
-    MOVE.W  #STAMINA_Y1, D2
-    MOVE.W  #STAMINA_X2, D3
+    MOVE.B STAMINA_FILAS, D0
+    CMP.B D0, D6
+    BEQ .FIN
+    BHI .BORRAR
+    
+    ;Aqui la repintaria entera, si es el primer dibujo o si tiene 
+    ;menos filas que antes
+    
+    LEA Pastanaga, A0
+    MOVE.W #PASTANAGA_X, D1
+    MOVE.W #PASTANAGA_Y, D2
+    MOVE.W #1, D3
+    MOVE.W #64, D4
+    MOVE.W #4, D5
+    BSR DIBUJAR_SPRITE_ESCALA
+    
+.BORRAR:
+
+    MOVE.B D6, STAMINA_FILAS
+    TST.B D6
+    BEQ .FIN ;Si no hay filas n oborra nada
+    
+    
+    ;Dibujamos rectangulo negro
+    
+    MOVE.W  #PASTANAGA_X, D1
+    MOVE.W  #PASTANAGA_Y, D2
+    MOVE.W  #PASTANAGA_X+63, D3
     MOVE.W  D6, D4
-    MOVE.L  #$00000000, D5
+    ASL.W   #2, D4  
+    ADD.W   #PASTANAGA_Y-1, D4 
+    MOVE.L  #COLOR_NEGRO, D5
     BSR     DIBUJAR_RECTANGULO_RELLENO
-    ;Parte blanca
-.DIBUJAR_BLANCO:
-    CMP.W   #STAMINA_Y2, D6
-    BGE     .FIN
-
-    MOVE.W  #STAMINA_X1, D1
-    MOVE.W  D6, D2
-    MOVE.W  #STAMINA_X2, D3
-    MOVE.W  #STAMINA_Y2, D4
-    MOVE.L  #$00FFFFFF, D5
-    BSR     DIBUJAR_RECTANGULO_RELLENO
-.FIN:
-    MOVEM.L (A7)+, D0-D6
+    
+.FIN
+    MOVEM.L (A7)+, D0-D6/A0
     
     
     RTS
@@ -148,6 +186,13 @@ CONSUMIR_STAMINA:
 *Variables
 STAMINA_ACTUAL: DS.W 1
 STAMINA_CONT_DELAY:   DS.W 1
+STAMINA_FILAS:   DS.B 1
+                    DS.W 0
+                    
+STAMINA_TABLA:        DC.B 3,63, 10,53, 25,43, 40,36, 55,28, 70,20, 85,10, 255,0
+CABALLITO_DIBUJADO: DS.B 1
+                      DS.W 0
+
 
 
 

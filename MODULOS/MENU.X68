@@ -43,13 +43,12 @@ MOSTRAR_MENU:
     
     MOVEM.L D0-D4, -(A7)
     
-    LEA MenuStampete, A0
+    LEA MenuStampete_R, A0
     MOVE.W #MenuX, D1
     MOVE.W #MenuY, D2
-    MOVE.W #50, D3
-    MOVE.W #600, D4 
+
     
-    BSR DIBUJAR_SPRITE
+    BSR DIBUJAR_SPRITE_RECT
     
     MOVE.B  #1, MENU_DIBUJADO
     
@@ -103,6 +102,7 @@ PROCESAR_MENU:
     BSR     BORRAR_PANTALLA
     BSR     REPINTAR_PANTALLA
     BSR     PEDIR_NOMBRE
+    BSR     MOSTRAR_TUTORIAL
     BSR     INIT_STAMINA
     BSR     INIT_CONTADOR
     BSR     CACTUS_INIT
@@ -388,6 +388,36 @@ PEDIR_NOMBRE:
     RTS
     
 
+*-----------------------------------------------------------
+MOSTRAR_TUTORIAL:
+*Descripción: Borra la pantalla, dibuja la foto de tutorial,
+;espera un tiempo y borra la pantalla.
+;i nada
+;o: nada
+;reg modificados: nada
+*-----------------------------------------------------------
+
+    MOVEM.L D0-D2/A0, -(A7)
+
+    BSR     BORRAR_PANTALLA
+    LEA     TutoScreen_R, A0
+    ;En las coords 0-0
+
+    CLR.W   D1
+    CLR.W   D2
+    BSR     DIBUJAR_SPRITE_RECT
+    BSR     REPINTAR_PANTALLA
+
+    ;Espera el numero de frames TUTO_FRAMES
+
+    MOVE.W  #TUTO_FRAMES, D0
+    BSR     DER_ESPERAR
+
+    BSR     BORRAR_PANTALLA
+    BSR     REPINTAR_PANTALLA
+
+    MOVEM.L (A7)+, D0-D2/A0
+    RTS
 *VARIABLES
 JUGADOR_NOMBRE: DS.B 4 ;4 LETRAS DE NOMBRE ASI RETRO
 LETRA_CONT:     DS.W 1 ;CONTADOR DE LETRAS INTRODUCIDAS
@@ -395,6 +425,8 @@ LETRA_CONT:     DS.W 1 ;CONTADOR DE LETRAS INTRODUCIDAS
 
 MENU_DIBUJADO:  DS.B    1
                 DS.W    0
+
+
 
 
 
