@@ -27,8 +27,11 @@ SND_RELOAD_RUTA:          DC.B    'SND\reload.wav',0
 SND_EATFLOWER_RUTA:       DC.B    'SND\eatflower.wav',0
                           DS.W    0
 SND_DAMAGE_RUTA:          DC.B    'SND\damage.wav',0
-                          DS.W    0                         
-                          
+                          DS.W    0   
+SND_DEFEAT_RUTA:          DC.B    'SND\defeat.wav',0
+                          DS.W    0                                                 
+SND_READY_RUTA:          DC.B    'SND\click.wav',0
+                          DS.W    0            
 *-----------------------------------------------------------
 ;CARGA DE SONIDOS
 
@@ -60,10 +63,20 @@ INIT_SONIDOS:
     MOVE.B  #SND_DAMAGE, D1         ;ID de como lo vamos a llamar
     BSR     CARGAR_SONIDO
 
+    LEA     SND_DEFEAT_RUTA, A1     ;pONEMOS LA RUTA EN A1
+    MOVE.B  #SND_DEFEAT, D1         ;ID de como lo vamos a llamar
+    BSR     CARGAR_SONIDO
+    
+    LEA     SND_READY_RUTA, A1     ;pONEMOS LA RUTA EN A1
+    MOVE.B  #SND_READY, D1         ;ID de como lo vamos a llamar
+    BSR     CARGAR_SONIDO
+    
     
     MOVEM.L (A7)+, D1/A1
     RTS
     
+
+
 
 
 

@@ -228,8 +228,15 @@ COWBOY_UPDATE:
 BULLET_INIT:
 ;Reinicia el disparo
 *-----------------------------------------------------------
+    
     CLR.W BULLET_TIMER
     CLR.B BULLET_BORRAR
+    CLR.W RELOAD_TIMER
+    MOVE.W #6, BULLET_CURRENT
+    
+    
+    MOVE.W #BULLET_MAX_AMOUNT, BULLET_CURRENT
+
     ;esto hace que si disparas al inicio del juego no cuente
     ;asi no empiezas disparando
     MOVE.B MOUSE_CLICK, BULLET_CLICK_PREV
@@ -255,10 +262,13 @@ BULLET_UPDATE:
     ;ver si cambió
     NOT.B D1 
     AND.B D0, D1
-    
+     
     TST.W BULLET_TIMER
     BNE .EN_CURSO ;Si el timer no es 0 ya hay un disparo ejecutandose
-    
+
+   
+    TST.W RELOAD_TIMER
+    BNE .RECARGANDO
     
     TST.B D1
     BEQ .FIN ;no hizo click
@@ -281,6 +291,8 @@ BULLET_UPDATE:
     MOVE.W #BULLET_DURATION, BULLET_TIMER
     CLR.B BULLET_BORRAR
     
+    BSR AMMO_DELETE
+    
     BSR BULLET_SOUND
     
     MOVE.W  MOUSE_X, D1
@@ -302,14 +314,24 @@ BULLET_UPDATE:
     SUBQ.W #1, BULLET_TIMER
     BNE .FIN
     ;Si se ha acabado ya
+    CMP.W #0, BULLET_CURRENT
+    BEQ .NEXT
+    BSR READY_SOUND
+.NEXT
     CMP.W   #$FFFF, BULLET_FILA
     BEQ     .SOLO_BORRAR
     MOVE.W  BULLET_FILA, D3
     MOVE.W  BULLET_COL, D4
     BSR     CAC_ELIMINAR_CELDA  
-   
+
+    
+.RECARGANDO
+    BSR AMMO_RELOAD ; si el timer no es 0 el arma está recargando
+    BRA .FIN
+    
 .SOLO_BORRAR:
     MOVE.B  #1, BULLET_BORRAR 
+    
 .FIN:
     MOVEM.L (A7)+, D0-D4
     RTS
@@ -329,7 +351,6 @@ BULLET_RECORT:
 .FIN:
     RTS
     
-    
 *-----------------------------------------------------------
 BULLET_SOUND:
 * Reproduce el sonido del disparo
@@ -337,14 +358,157 @@ BULLET_SOUND:
 *-----------------------------------------------------------   
     MOVEM.L D1, -(A7)
     
-    
     MOVEQ  #SND_SHOT, D1
     BSR DETENER_SONIDO
     BSR XREPRODUCIR_SONIDO
+    
 .FIN
     MOVEM.L (A7)+, D1
     RTS
 
+*-----------------------------------------------------------
+READY_SOUND:
+* Reproduce el sonido del disparo
+
+*-----------------------------------------------------------   
+    MOVEM.L D1, -(A7)
+    
+    MOVEQ  #SND_READY, D1
+    BSR DETENER_SONIDO
+    BSR XREPRODUCIR_SONIDO
+    
+.FIN
+    MOVEM.L (A7)+, D1
+    RTS
+    
+*-----------------------------------------------------------
+AMMO_DELETE:
+* Borra una bala al disparar. Si borra la última bala,
+* empieza la recarga
+
+*-----------------------------------------------------------   
+    MOVEM.L D1, -(A7)
+    
+    SUBQ.W #1, BULLET_CURRENT
+    
+    CLR.W D5
+    CMP.W #5, BULLET_CURRENT
+    BEQ .DEL6
+    CMP.W #4, BULLET_CURRENT
+    BEQ .DEL5
+    CMP.W #3, BULLET_CURRENT
+    BEQ .DEL4
+    CMP.W #2, BULLET_CURRENT
+    BEQ .DEL3
+    CMP.W #1, BULLET_CURRENT
+    BEQ .DEL2
+    BRA .DEL1
+
+.AFDEL ; AFTER_DELETE
+    
+    CMP.W #0, BULLET_CURRENT
+    
+    BRA .FIN
+    
+.DEL6
+        MOVE.W  #Bala6X,D1
+        MOVE.W  #Bala6Y,D2
+        MOVE.W  #Bala6X,D3
+        ADD.W   #48, D3
+        MOVE.W  #Bala6Y,D4
+        ADD.W   #48, D4
+        BSR DIBUJAR_RECTANGULO_RELLENO
+        
+        BRA .AFDEL
+
+.DEL5
+        MOVE.W  #Bala5X,D1
+        MOVE.W  #Bala5Y,D2
+        MOVE.W  #Bala5X,D3
+        ADD.W  #48, D3
+        MOVE.W  #Bala5Y,D4
+        ADD.W  #48, D4
+        BSR DIBUJAR_RECTANGULO_RELLENO
+        
+        BRA .AFDEL
+
+.DEL4
+        MOVE.W  #Bala4X,D1
+        MOVE.W  #Bala4Y,D2
+        MOVE.W  #Bala4X,D3
+        ADD.W  #48, D3
+        MOVE.W  #Bala4Y,D4
+        ADD.W  #48, D4
+        BSR DIBUJAR_RECTANGULO_RELLENO
+        
+        BRA .AFDEL
+       
+.DEL3
+        MOVE.W  #Bala3X,D1
+        MOVE.W  #Bala3Y,D2
+        MOVE.W  #Bala3X,D3
+        ADD.W  #48, D3
+        MOVE.W  #Bala3Y,D4
+        ADD.W  #48, D4
+        BSR DIBUJAR_RECTANGULO_RELLENO
+        
+        BRA .AFDEL
+.DEL2
+        MOVE.W  #Bala2X,D1
+        MOVE.W  #Bala2Y,D2
+        MOVE.W  #Bala2X,D3
+        ADD.W  #48, D3
+        MOVE.W  #Bala2Y,D4
+        ADD.W  #48, D4
+        BSR DIBUJAR_RECTANGULO_RELLENO
+        
+        BRA .AFDEL
+.DEL1
+        MOVE.W  #Bala1X,D1
+        MOVE.W  #Bala1Y,D2
+        MOVE.W  #Bala1X,D3
+        ADD.W  #48, D3
+        MOVE.W  #Bala1Y,D4
+        ADD.W  #48, D4
+        BSR DIBUJAR_RECTANGULO_RELLENO
+        
+        MOVE.W #RELOAD_DURATION, RELOAD_TIMER
+        
+        BRA .AFDEL
+    
+.FIN
+    MOVEM.L (A7)+, D1
+    RTS
+    
+*-----------------------------------------------------------
+AMMO_RELOAD:
+* Se encarga de toda la lógica de recargar las balas
+
+*-----------------------------------------------------------
+    MOVEM.L D1, -(A7)
+    
+    MOVEQ  #SND_RELOAD, D1
+    BSR XREPRODUCIR_SONIDO
+    
+    SUBQ.W #1, RELOAD_TIMER
+    BNE .FIN
+    
+    ; Logica de recarga
+    CLR.W RELOAD_TIMER
+    MOVE.W #6, BULLET_CURRENT
+    
+    BSR DRAW_BALAS
+    
+    MOVEQ  #SND_RELOAD, D1
+    BSR DETENER_SONIDO
+    
+    MOVEQ  #SND_READY, D1
+    BSR DETENER_SONIDO
+    BSR XREPRODUCIR_SONIDO
+    
+.FIN
+    MOVEM.L (A7)+, D1
+    RTS
 
 *-----------------------------------------------------------
 BULLET_DRAW:
@@ -487,6 +651,8 @@ COWBOY_PREV_X: DS.W 1
 COWBOY_PREV_Y: DS.W 1
 *coord de las balas
 
+RELOAD_TIMER        DS.W    1
+BULLET_CURRENT      DS.W    1
 BULLET_TIMER:       DS.W    1
 BULLET_X:           DS.W    1
 BULLET_Y:           DS.W    1
@@ -505,6 +671,10 @@ COWBOY_ANIM_FRAME:  DS.W    1
 
 COWBOY_REDIBUJAR:   DS.B    1 ;FLAG DE REDIBUJADO
                     DS.W    0
+
+
+
+
 
 *~Font name~Courier New~
 *~Font size~10~

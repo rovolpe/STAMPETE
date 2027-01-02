@@ -42,12 +42,35 @@ ENTRAR_DERROTA:
 .YA_REGISTRADO: ;Si ya está registrado se salta el apartado de registrar
     CLR.B   DERROTA_DIBUJADA
     BSR     BORRAR_PANTALLA ;Pone estado de derrota en el juego
+    
+    BSR     SONIDO_DERROTA
+    
     MOVE.B  #ESTADO_VAL_DERROTA, ESTADO_JUEGO
     BSR ANIMACION_DERROTA
 
     MOVEM.L (A7)+, D1-D2/A0
     RTS
-
+*-----------------------------------------------------------
+SONIDO_DERROTA:
+*Descripcion: Detiene todos los sonidos del juego y reproduce
+*el de deroota
+*I: nada
+*O: nada
+*Registros modificados: ninguno
+*-----------------------------------------------------------
+    MOVEM.L D1, -(A7)
+    
+    
+    MOVEQ  #SND_GAMETHEME, D1
+    BSR DETENER_SONIDO
+    
+    MOVEQ #SND_DEFEAT, D1
+    BSR DETENER_SONIDO
+    BSR XREPRODUCIR_SONIDO
+.FIN
+    MOVEM.L (A7)+, D1
+    RTS
+    
 *-----------------------------------------------------------
 DIBUJAR_DERROTA:
 *Descripcion: Dibuja la pantalla de derrota, por ahora solo
@@ -209,6 +232,9 @@ DER_TABLA_MUERTE:   DC.L    PeteDeath1, PeteDeath2, PeteDeath3
 DERROTA_DIBUJADA:   DS.B    1
 DERROTA_REGISTRADO: DS.B    1
                     DS.W    0
+
+
+
 
 
 

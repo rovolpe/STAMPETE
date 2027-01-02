@@ -573,12 +573,22 @@ CAC_COLISION_JUGADOR:
     BEQ     .SIG_COL ;celda vacia
     CMP.B   #CELDA_FLOR, D7
     BEQ     .FLOR
+    
+    MOVE.W  #SND_DAMAGE, D1
+    BSR     DETENER_SONIDO
+    BSR     XREPRODUCIR_SONIDO
+    
     MOVE.W  #STAMINA_RESTA_CACTUS, D0
     BSR     RESTAR_STAMINA
     BRA     .CONSUMIR
 .FLOR:
+    MOVE.W  #SND_EATFLOWER, D1
+    BSR     DETENER_SONIDO
+    BSR     XREPRODUCIR_SONIDO
+    
     MOVE.W  #STAMINA_SUMA_FLOR, D0
     BSR     SUMAR_STAMINA
+
 .CONSUMIR:
     CLR.B   0(A1,D6.W) ;la celda desaparece
     BSR     CAC_BORRAR_CELDA
@@ -1018,6 +1028,7 @@ CAC_PAT_ULTIMO:     DS.W    1
 
 CAC_PASADA:         DS.B    1
                     DS.W    0
+
 
 
 

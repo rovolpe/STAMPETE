@@ -19,9 +19,11 @@ COWBOY_RADIO         EQU 15 ;Como por ahora es un círculo lo
                         ;trataremos así, más adelante borrar
                         
 ;BALAS
-BULLET_AMOUNT EQU 6
-BULLET_DURATION EQU 8
+BULLET_MAX_AMOUNT EQU 6
+BULLET_DURATION EQU 10
 BULLET_RADIO EQU 12
+
+RELOAD_DURATION EQU 100
 
 ;CONSTANTES DEL CACTUS
 
@@ -42,7 +44,7 @@ CAC_SPR_DY  EQU (CACTUS_ALTO-64)/2
 
 ;CONSTANTES DE LA BARRA DE STAMINA
 
-STAMINA_MAX          EQU 1000
+STAMINA_MAX          EQU 300
 STAMINA_RITMO        EQU 3
 STAMINA_RESTA_CACTUS EQU 20
 STAMINA_SUMA_FLOR    EQU 25
@@ -67,9 +69,11 @@ SND_MENUTHEME      EQU 0
 SND_GAMETHEME      EQU 1
 SND_SHOT           EQU 2
 SND_RELOAD         EQU 3
-SND_EATFLOWER      EQU 4
-SND_DAMAGE         EQU 5
-SND_PRUEBA         EQU 7
+SND_HAMMERED       EQU 4
+SND_EATFLOWER      EQU 5
+SND_DAMAGE         EQU 6
+SND_DEFEAT         EQU 7
+SND_READY          EQU 8
      
 
 
@@ -148,6 +152,14 @@ BUFALO_FOTOGRAMAS  EQU 33
 
 ;Numero de frames que se ve el tutorial
 TUTO_FRAMES EQU 100
+
+
+
+
+
+
+
+
 
 
 
