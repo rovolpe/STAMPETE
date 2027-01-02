@@ -19,8 +19,6 @@
     -Caballito JAUME
     -Mira JAUME
 
-    -Imatge inici tutorial MATIAS (dibuix JAUME)
-
 
 -Crear patrones custom en el .txt MATIAS
 
